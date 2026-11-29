@@ -137,6 +137,10 @@ html{scroll-padding-top:60px}
 .vctl .vsel select{max-width:min(78vw,320px)}
 .cbtn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer}
 .tabs button:disabled{opacity:.4;cursor:not-allowed}
+.sortb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:2px;min-height:32px;font:inherit;color:inherit;white-space:nowrap}
+.sortb span{color:var(--mute);font-size:11px}.sortb.on{color:var(--ink);font-weight:700}.sortb.on span{color:var(--ink)}
+.sortb:focus-visible{outline:2px solid var(--hi);outline-offset:2px;border-radius:3px}
+#ctab tbody tr.on{background:color-mix(in srgb,var(--hi) 12%,transparent)}
 #ctab tbody tr{cursor:pointer}#ctab tbody tr:hover{background:var(--panel)}
 #ctab thead th{position:sticky;top:0;background:var(--bg)}
 .rtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;z-index:2}
@@ -288,7 +292,7 @@ html{scroll-padding-top:60px}
     </div>
   </div>
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px"><h3 style="font-size:20px;margin:0" id="ctabt">各村里得票</h3><button type="button" class="cbtn" id="ccopy">複製為 CSV</button><span class="note" id="ccopied" style="margin:0"></span></div>
-  <div class="scroll" style="margin-top:8px;max-height:560px;overflow-y:auto"><table class="stack" id="ctab"><thead></thead><tbody></tbody></table></div>
+  <div class="scroll" style="margin-top:8px;max-height:560px;overflow-y:auto"><table id="ctab"><thead></thead><tbody></tbody></table></div>
   <p class="note">資料：中選會縣市長、縣市議員各投開票所得票數一覽表，依村里加總；得票率以該村里該選舉的有效票為分母。原住民選舉區的投開票所常跨數個村里，這類村里合併為一列，地圖上以相同顏色呈現。約百個新設或調整的村里沒有對應圖形，只列在表格中。議員「當選」依得票排序推算，未套用婦女保障名額，可能與官方有 1 席差異。</p>
 </div></section>
 
@@ -833,18 +837,32 @@ function draw(d){
   svg.innerHTML='<g class="zl">'+items.map(x=>{const k=colorFor(S,x.i);return `<path class="v" data-i="${x.i}" d="${path(x.f)}" style="fill:${k.fill};fill-opacity:${k.op.toFixed(2)}"/>`}).join('')+`<path class="tmesh" d="${path(mesh)}"/></g>`;
   table(S,d);$('cvill').innerHTML='<p class="note" style="margin:0">點選地圖上的村里，查看該村里所有候選人的得票。</p>';
 }
+let SORT={k:'v',dir:-1};
 function table(S,d){
-  const r=S.r,ord=r.vi.map((v,i)=>i).sort((a,b)=>S.c[5][b]-S.c[5][a]);
+  const r=S.r;
+  const cols=[{k:'t',l:'鄉鎮市區'},{k:'n',l:'村里'},{k:'v',l:'得票',num:1},{k:'s',l:'得票率',num:1},{k:'rel',l:'相對全區',num:1}]
+    .concat(S.x?[{k:'xv',l:S.x[0]+' 得票',num:1},{k:'xs',l:S.x[0]+' 得票率',num:1}]:[])
+    .concat(S.mc?[{k:'ms',l:`${S.mc[0]}（縣市長）得票率`,num:1}]:[]);
+  if(!cols.some(c=>c.k===SORT.k))SORT={k:'v',dir:-1};
+  const rows=r.vi.map((v,i)=>{const vv=d.vill[v];return {i,t:vv[1],n:vv[2],nogeo:vv[0].every(g=>g<0),v:S.c[5][i],s:S.sh[i],rel:S.sh[i]-S.avg,xv:S.x?S.x[5][i]:null,xs:S.x?S.shx[i]:null,ms:S.msh?S.msh[i]:null}});
+  const col=cols.find(c=>c.k===SORT.k),k=SORT.k,dir=SORT.dir;
+  rows.sort((a,b)=>{const A=a[k],B=b[k];if(A==null&&B==null)return 0;if(A==null)return 1;if(B==null)return -1;
+    const c=col.num?A-B:String(A).localeCompare(String(B),'zh-Hant');return (c||(a.t.localeCompare(b.t,'zh-Hant')||a.n.localeCompare(b.n,'zh-Hant')))*dir});
   $('ctabt').textContent=`${S.c[0]} 各村里得票（${r.vi.length} 列）`;
-  const head=['鄉鎮市區','村里','得票','得票率','相對全區'].concat(S.x?[S.x[0]+' 得票',S.x[0]+' 得票率']:[]).concat(S.mc?[`${S.mc[0]}（縣市長）得票率`]:[]);
-  $('ctab').tHead.innerHTML='<tr>'+head.map((h,i)=>`<th${i>1?' class="num"':''}>${esc(h)}</th>`).join('')+'</tr>';
-  $('ctab').tBodies[0].innerHTML=ord.map(i=>{const v=d.vill[r.vi[i]],rel=S.sh[i]-S.avg;return `<tr data-i="${i}"><td>${esc(v[1])}</td><td>${esc(v[2])}${v[0].every(g=>g<0)?' <small style="color:var(--mute)">（無圖）</small>':''}</td><td class="num">${f2(S.c[5][i])}</td><td class="num">${p1(S.sh[i])}</td><td class="num ${rel>=0?'up':'down'}">${rel>=0?'+':''}${rel.toFixed(1)}</td>${S.x?`<td class="num">${f2(S.x[5][i])}</td><td class="num">${p1(S.shx[i])}</td>`:''}${S.mc?`<td class="num">${S.msh[i]==null?'—':p1(S.msh[i])}</td>`:''}</tr>`}).join('');
-  S._csv=[head].concat(ord.map(i=>{const v=d.vill[r.vi[i]];return [v[1],v[2],S.c[5][i],S.sh[i].toFixed(2),(S.sh[i]-S.avg).toFixed(2)].concat(S.x?[S.x[5][i],S.shx[i].toFixed(2)]:[]).concat(S.mc?[S.msh[i]==null?'':S.msh[i].toFixed(2)]:[])}));
+  $('ctab').tHead.innerHTML='<tr>'+cols.map(c=>{const on=c.k===k;return `<th${c.num?' class="num"':''} aria-sort="${on?(dir>0?'ascending':'descending'):'none'}"><button type="button" class="sortb${on?' on':''}" data-k="${c.k}">${esc(c.l)}<span aria-hidden="true">${on?(dir>0?' ▲':' ▼'):' ↕'}</span></button></th>`}).join('')+'</tr>';
+  const f=(v,fn)=>v==null?'—':fn(v);
+  $('ctab').tBodies[0].innerHTML=rows.map(o=>`<tr data-i="${o.i}"><td>${esc(o.t)}</td><td>${esc(o.n)}${o.nogeo?' <small style="color:var(--mute)">（無圖）</small>':''}</td><td class="num">${f2(o.v)}</td><td class="num">${p1(o.s)}</td><td class="num ${o.rel>=0?'up':'down'}">${o.rel>=0?'+':''}${o.rel.toFixed(1)}</td>${S.x?`<td class="num">${f2(o.xv)}</td><td class="num">${p1(o.xs)}</td>`:''}${S.mc?`<td class="num">${f(o.ms,p1)}</td>`:''}</tr>`).join('');
+  S._csv=[cols.map(c=>c.l)].concat(rows.map(o=>[o.t,o.n,o.v,o.s.toFixed(2),o.rel.toFixed(2)].concat(S.x?[o.xv,o.xs.toFixed(2)]:[]).concat(S.mc?[o.ms==null?'':o.ms.toFixed(2)]:[])));
 }
+$('ctab').tHead.addEventListener('click',e=>{const b=e.target.closest('.sortb');if(!b||!CUR)return;const k=b.dataset.k;
+  SORT=SORT.k===k?{k,dir:-SORT.dir}:{k,dir:(k==='t'||k==='n')?1:-1};table(CUR.S,CUR.d);
+  const sel=svg.querySelector('.v.sel');if(sel){const tr=$('ctab').querySelector(`tr[data-i="${sel.dataset.i}"]`);if(tr)tr.classList.add('on')}
+  const nb=$('ctab').tHead.querySelector(`.sortb[data-k="${k}"]`);if(nb)nb.focus()});
 function showVill(i){
   if(!CUR)return;const {d,S}=CUR,r=S.r,v=d.vill[r.vi[i]],V=r.val[i];
   svg.querySelectorAll('.v.sel').forEach(e=>e.classList.remove('sel'));
   svg.querySelectorAll(`.v[data-i="${i}"]`).forEach(e=>{e.classList.add('sel');e.parentNode.insertBefore(e,e.parentNode.lastElementChild)});
+  $('ctab').querySelectorAll('tr.on').forEach(t=>t.classList.remove('on'));const trr=$('ctab').querySelector(`tr[data-i="${i}"]`);if(trr)trr.classList.add('on');
   const list=r.c.map((c,j)=>({c,j,v:c[5][i]})).sort((a,b)=>b.v-a.v);
   $('cvill').innerHTML=`<h3 style="font-size:20px">${esc(v[1])} ${esc(v[2])}</h3><p class="note" style="margin:2px 0 6px">有效票 ${f2(V)}</p>`+list.map(x=>`<div class="row"${x.j===st.ci?' style="font-weight:700"':''}><span>${esc(x.c[0])}<br><small style="color:var(--mute)">${esc(pname(x.c))}</small></span><div class="track"><div style="width:${V?x.v/V*100:0}%;background:${PCOL[x.c[1]]}"></div></div><span class="num">${p1(V?x.v/V*100:0)}<br><small style="color:var(--mute)">${f2(x.v)}</small></span></div>`).join('');
 }
