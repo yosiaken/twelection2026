@@ -112,13 +112,13 @@ html{scroll-padding-top:60px}
 .vsel select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .vgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 .vmapwrap{position:relative}
-#vmap,#rmap,#tmap{display:block;width:100%;height:auto;max-height:82vh}
-#vmap .v,#rmap .v,#tmap .v{stroke:var(--bg);stroke-width:.3;cursor:pointer}
-#vmap.zoom .v,#rmap.zoom .v,#tmap.zoom .v{stroke-width:.5}
-#vmap .v:hover,#rmap .v:hover,#tmap .v:hover{stroke:var(--hi);stroke-width:1.2}
-#vmap .v.sel,#rmap .v.sel,#tmap .v.sel{stroke:var(--hi);stroke-width:2}
-#vmap .mesh,#rmap .mesh,#tmap .mesh{fill:none;stroke:var(--ink);stroke-width:.7;pointer-events:none;opacity:.7}
-#vmap .tmesh,#rmap .tmesh,#tmap .tmesh{fill:none;stroke:var(--ink);stroke-width:.9;pointer-events:none;opacity:.55}
+#vmap,#rmap,#tmap,#cmap{display:block;width:100%;height:auto;max-height:82vh}
+#vmap .v,#rmap .v,#tmap .v,#cmap .v{stroke:var(--bg);stroke-width:.3;cursor:pointer}
+#vmap.zoom .v,#rmap.zoom .v,#tmap.zoom .v,#cmap.zoom .v{stroke-width:.5}
+#vmap .v:hover,#rmap .v:hover,#tmap .v:hover,#cmap .v:hover{stroke:var(--hi);stroke-width:1.2}
+#vmap .v.sel,#rmap .v.sel,#tmap .v.sel,#cmap .v.sel{stroke:var(--hi);stroke-width:2}
+#vmap .mesh,#rmap .mesh,#tmap .mesh,#cmap .mesh{fill:none;stroke:var(--ink);stroke-width:.7;pointer-events:none;opacity:.7}
+#vmap .tmesh,#rmap .tmesh,#tmap .tmesh,#cmap .tmesh{fill:none;stroke:var(--ink);stroke-width:.9;pointer-events:none;opacity:.55}
 .vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:15px}
 .vbar{display:flex;height:18px;border-radius:3px;overflow:hidden;margin:6px 0 10px}
 .vleg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;font-size:14px;align-items:center}
@@ -126,9 +126,19 @@ html{scroll-padding-top:60px}
 .zbtns{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .zbtns button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px/1 "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .zbtns button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-#vmap,#rmap,#tmap{cursor:grab;touch-action:none}#vmap:active,#rmap:active{cursor:grabbing}
-#vmap path,#rmap path,#tmap path{vector-effect:non-scaling-stroke}
+#vmap,#rmap,#tmap,#cmap{cursor:grab;touch-action:none}#vmap:active,#rmap:active{cursor:grabbing}
+#vmap path,#rmap path,#tmap path,#cmap path{vector-effect:non-scaling-stroke}
 .zhint{font-size:13px;color:var(--mute);margin:0 0 6px}
+.cfind{position:relative;margin:16px 0 4px;max-width:520px}
+.cgrow{width:100%}.cgrow input{flex:1;min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.cres{position:absolute;left:0;right:0;top:100%;z-index:6;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-height:360px;overflow-y:auto}
+.cres li{padding:9px 10px;border-radius:6px;cursor:pointer;font-size:15px}.cres li small{color:var(--mute)}
+.cres li:hover,.cres li:focus{background:var(--panel);outline:none}.cres li.none{color:var(--mute);cursor:default}
+.vctl .vsel select{max-width:min(78vw,320px)}
+.cbtn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer}
+.tabs button:disabled{opacity:.4;cursor:not-allowed}
+#ctab tbody tr{cursor:pointer}#ctab tbody tr:hover{background:var(--panel)}
+#ctab thead th{position:sticky;top:0;background:var(--bg)}
 .rtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;z-index:2}
 #rsc circle{cursor:pointer}
 #rscfig{position:relative;width:100%;height:clamp(380px,62vh,640px)}
@@ -152,7 +162,7 @@ html{scroll-padding-top:60px}
 </div></header>
 
 <nav class="scroll" aria-label="章節">
-  <a href="#map">縣市版圖</a><a href="#margin">勝負差距</a><a href="#flips">政黨輪替</a><a href="#six">六都比較</a><a href="#council">議會席次</a><a href="#split">首長vs議員</a><a href="#town">鄉鎮版圖</a><a href="#village">村里長</a><a href="#ref">公投</a><a href="#notes">資料說明</a>
+  <a href="#map">縣市版圖</a><a href="#margin">勝負差距</a><a href="#flips">政黨輪替</a><a href="#six">六都比較</a><a href="#council">議會席次</a><a href="#split">首長vs議員</a><a href="#town">鄉鎮版圖</a><a href="#cand">候選人</a><a href="#village">村里長</a><a href="#ref">公投</a><a href="#notes">資料說明</a>
 </nav>
 
 <section class="band" id="map"><div class="wrap">
@@ -251,6 +261,35 @@ html{scroll-padding-top:60px}
     </div>
   </div>
   <p class="note">資料：中選會縣市長（縣表 3-1）、縣市議員（3-2）、鄉鎮市長及直轄市原住民區長（3-3）各投開票所得票數一覽表，依鄉鎮市區加總。直轄市與省轄市的區長為官派，只有 6 個直轄市原住民區選區長。</p>
+</div></section>
+
+<section class="band" id="cand"><div class="wrap">
+  <h2>候選人查詢：縣市長與議員候選人在各村里的得票</h2>
+  <p class="lede">輸入姓名或依縣市、選區挑選候選人，地圖會畫出他在選區內各村里的得票。可切換「相對強弱」看哪些村里高於他的全區平均，或選一位同選區候選人並列比較。</p>
+  <div class="cfind">
+    <label class="vsel cgrow"><span>搜尋</span><input id="cq" type="search" placeholder="輸入候選人姓名" autocomplete="off" aria-controls="cres"></label>
+    <ul id="cres" class="cres" role="listbox" hidden></ul>
+  </div>
+  <div class="vctl">
+    <label class="vsel"><span>縣市</span><select id="ccounty"></select></label>
+    <label class="vsel"><span>選舉</span><select id="crace"></select></label>
+    <label class="vsel"><span>候選人</span><select id="ccand"></select></label>
+    <label class="vsel"><span>比較</span><select id="ccmp"><option value="">不比較</option></select></label>
+  </div>
+  <div class="tabs" role="tablist" aria-label="上色方式" id="cmode" style="margin-bottom:12px">
+    <button role="tab" data-m="share" aria-selected="true">得票率</button><button role="tab" data-m="rel" aria-selected="false">相對強弱</button><button role="tab" data-m="cmp" aria-selected="false" disabled>與比較對象差距</button>
+  </div>
+  <div class="vgrid">
+    <div class="mapcol"><p class="zhint">滾輪或雙指縮放、拖曳平移，也可用右上角按鈕；雙擊可放大。點選村里看該村里所有候選人得票。</p><div class="vmapwrap"><svg id="cmap" viewBox="0 0 600 700" role="img" aria-label="候選人各村里得票地圖"></svg><div class="zbtns" data-for="cmap"><button type="button" data-z="in" aria-label="放大">＋</button><button type="button" data-z="out" aria-label="縮小">－</button><button type="button" data-z="reset" aria-label="重設縮放">⟲</button></div><div class="vload" id="cload">載入中…</div></div></div>
+    <div>
+      <div class="card" id="cinfo"></div>
+      <div id="cleg" style="margin-top:14px"></div>
+      <div class="card" id="cvill" style="margin-top:14px"><p class="note" style="margin:0">點選地圖上的村里，查看該村里所有候選人的得票。</p></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px"><h3 style="font-size:20px;margin:0" id="ctabt">各村里得票</h3><button type="button" class="cbtn" id="ccopy">複製為 CSV</button><span class="note" id="ccopied" style="margin:0"></span></div>
+  <div class="scroll" style="margin-top:8px;max-height:560px;overflow-y:auto"><table class="stack" id="ctab"><thead></thead><tbody></tbody></table></div>
+  <p class="note">資料：中選會縣市長、縣市議員各投開票所得票數一覽表，依村里加總；得票率以該村里該選舉的有效票為分母。原住民選舉區的投開票所常跨數個村里，這類村里合併為一列，地圖上以相同顏色呈現。約百個新設或調整的村里沒有對應圖形，只列在表格中。議員「當選」依得票排序推算，未套用婦女保障名額，可能與官方有 1 席差異。</p>
 </div></section>
 
 <section class="band" id="village" style="background:var(--panel)"><div class="wrap">
@@ -537,7 +576,7 @@ document.getElementById('vmode').addEventListener('click',e=>{const b=e.target.c
   const s=svg.querySelector('.v.sel');if(s)showV(F[+s.dataset.k])});
 const fail=m=>{if(load.isConnected)load.textContent=m;else console.error(m)};
 if(!window.d3||!window.topojson)fail('地圖程式庫載入失敗，請重新整理頁面。');
-else fetch('villages.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
+else (window.VPROM||(window.VPROM=fetch('villages.json').then(r=>{if(!r.ok)throw 0;return r.json()}))).then(t=>{
   T=t;const rows=t.meta.rows,towns=t.meta.towns.map(s=>s.split('|'));
   F=topojson.feature(t,t.objects.villages).features;
   F.forEach((f,k)=>{f.k=k;f.r=rows[f.properties.i];f.c=towns[f.r[0]][0];f.t=towns[f.r[0]][1]});
@@ -728,6 +767,118 @@ function upd(){tick=false;
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
 addEventListener('resize',upd);upd();
 }
+</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=n=>Number(n).toLocaleString('zh-TW'),p1=v=>(isFinite(v)?v:0).toFixed(1)+'%';
+const PN={K:'國民黨',D:'民進黨',P:'民眾黨',I:'無黨籍',O:'其他政黨'},PCOL={K:'var(--K)',D:'var(--D)',P:'var(--P)',I:'var(--I)',O:'var(--O)'};
+const $=id=>document.getElementById(id);
+const svg=$('cmap'),q=$('cq'),res=$('cres'),selC=$('ccounty'),selR=$('crace'),selK=$('ccand'),selX=$('ccmp');
+let IDX=[],CODES=[],cache={},VT=null,VF=null,ZM=null,mode='share',st={code:null,ri:0,ci:0,cx:-1};
+const pname=c=>c[1]==='O'?c[2]:PN[c[1]];
+const load=code=>cache[code]||(cache[code]=fetch('cand/'+code+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}));
+function fillRaces(d){selR.innerHTML=d.races.map((r,i)=>`<option value="${i}">${esc(r.t==='m'?'縣市長':'議員 '+r.d)}</option>`).join('')}
+function fillCands(r){selK.innerHTML=r.c.map((c,i)=>`<option value="${i}">${esc(c[0])}（${esc(pname(c))}）</option>`).join('');
+  selX.innerHTML='<option value="">不比較</option>'+r.c.map((c,i)=>`<option value="${i}">${esc(c[0])}（${esc(pname(c))}）</option>`).join('')}
+async function openCand(code,ri,ci,cx=-1,push=true){
+  const d=await load(code);ri=Math.min(ri,d.races.length-1);const r=d.races[ri];ci=Math.min(ci,r.c.length-1);
+  if(st.code!==code){selC.value=code;fillRaces(d)}
+  if(st.code!==code||st.ri!==ri){selR.value=ri;fillCands(r)}
+  st={code,ri,ci,cx:cx===ci?-1:cx};selK.value=ci;selX.value=st.cx<0?'':st.cx;
+  const cb=document.querySelector('#cmode [data-m=cmp]');cb.disabled=st.cx<0;if(st.cx<0&&mode==='cmp')setMode('share',false);
+  if(push)try{history.replaceState(null,'','#cand-'+code+'-'+ri+'-'+ci)}catch(e){}
+  draw(d);
+}
+function setMode(m,redraw=true){mode=m;document.querySelectorAll('#cmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));if(redraw&&st.code)load(st.code).then(draw)}
+function stats(d){
+  const r=d.races[st.ri],c=r.c[st.ci],V=r.val,tv=V.reduce((a,b)=>a+b,0);
+  const sh=c[5].map((v,i)=>V[i]?v/V[i]*100:0),avg=c[3]/tv*100;
+  const x=st.cx>=0?r.c[st.cx]:null,shx=x?x[5].map((v,i)=>V[i]?v/V[i]*100:0):null;
+  const mr=d.races.find(z=>z.t==='m'),mc=mr&&r.t==='c'&&['K','D','P'].includes(c[1])?mr.c.find(z=>z[1]===c[1]):null;
+  let msh=null;if(mc){const mi=new Map(mr.vi.map((v,i)=>[v,i]));msh=r.vi.map(v=>{const j=mi.get(v);return j==null||!mr.val[j]?null:mc[5][j]/mr.val[j]*100})}
+  return {r,c,V,tv,sh,avg,x,shx,mc,msh};
+}
+const DIVP=['#3d5a80','#7b98b8','#c4d2e0','#efe9e0','#f2c18d','#e08b3a','#a5530c'];
+const DIVC=['#4b2a86','#8a6bbf','#cbbde3','#efe9e0','#f2c18d','#e08b3a','#a5530c'];
+function bins(vals,div){const a=vals.filter(v=>v!=null&&isFinite(v)).map(Math.abs).sort((x,y)=>x-y);const m=Math.max(a[Math.floor(a.length*.95)]||1,1);return div?[-m*.6,-m*.3,-m*.08,m*.08,m*.3,m*.6]:null}
+function colorFor(S,i){
+  if(mode==='share'){const mx=Math.max(...S.sh,1);return {fill:PCOL[S.c[1]],op:.12+.88*Math.min(S.sh[i]/mx,1)}}
+  const v=mode==='rel'?S.sh[i]-S.avg:S.sh[i]-S.shx[i];const br=S._br;let k=0;while(k<br.length&&v>=br[k])k++;return {fill:(mode==='rel'?DIVP:DIVC)[k],op:1}}
+function legend(S){
+  const L=$('cleg');
+  if(mode==='share'){const mx=Math.max(...S.sh,1);L.innerHTML=`<div class="kicker">得票率（最深＝${p1(mx)}）</div><div style="height:14px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,color-mix(in srgb,${PCOL[S.c[1]]} 12%,var(--bg)),${PCOL[S.c[1]]})"></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>0%</span><span>${p1(mx)}</span></div>`;return}
+  const br=S._br,cols=mode==='rel'?DIVP:DIVC;const lab=mode==='rel'?['低於全區平均','','','持平','','','高於全區平均']:[`${S.x[0]} 較強`,'','','相當','','',`${S.c[0]} 較強`];
+  L.innerHTML=`<div class="kicker">${mode==='rel'?`相對強弱（與 ${esc(S.c[0])} 全區得票率 ${p1(S.avg)} 相比，百分點）`:`得票率差距（${esc(S.c[0])} − ${esc(S.x[0])}，百分點）`}</div><div style="display:flex;margin-top:6px">${cols.map(c=>`<span style="flex:1;height:14px;background:${c}"></span>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>${esc(lab[0])}（≤${br[0].toFixed(1)}）</span><span>${esc(lab[6])}（≥${br[5].toFixed(1)}）</span></div>`;
+}
+let CUR=null;
+function draw(d){
+  const S=stats(d);CUR={d,S};
+  if(mode==='cmp'&&!S.x)mode='share';document.querySelectorAll('#cmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
+  if(mode!=='share')S._br=bins(mode==='rel'?S.sh.map(v=>v-S.avg):S.sh.map((v,i)=>v-S.shx[i]),true);
+  const c=S.c,r=S.r;
+  $('cinfo').innerHTML=`<div class="kicker">${esc(d.county)}・${esc(r.t==='m'?'縣市長':'議員 '+r.d)}${r.t==='c'?`（應選 ${r.s} 席）`:''}</div><h3 style="font-size:26px;margin:4px 0">${esc(c[0])}<span class="tag" style="background:${PCOL[c[1]]}">${esc(pname(c))}</span>${c[4]?'<span class="tag" style="background:var(--ink);color:var(--bg)">當選</span>':''}</h3>
+   <div class="meta"><span>得票 <b style="color:var(--ink)">${f2(c[3])}</b></span><span>全區得票率 ${p1(S.avg)}</span><span>名次 ${st.ci+1}／${r.c.length}</span></div>
+   ${S.x?`<div class="meta"><span>比較：${esc(S.x[0])}（${esc(pname(S.x))}）${f2(S.x[3])} 票、${p1(S.x[3]/S.tv*100)}</span></div>`:''}
+   ${S.mc?`<p class="note" style="margin:4px 0 0">同黨縣市長候選人 ${esc(S.mc[0])} 在同區村里的得票率列於下表最後一欄。</p>`:''}`;
+  legend(S);
+  // map
+  if(!VT){return}
+  const items=[];r.vi.forEach((v,i)=>{for(const g of d.vill[v][0])if(g>=0&&VF[g])items.push({f:VF[g],i})});
+  if(!ZM&&window.mapZoom)ZM=window.mapZoom(svg);if(ZM)ZM.reset();
+  if(!items.length){svg.innerHTML='';return}
+  const path=d3.geoPath(d3.geoMercator().fitExtent([[8,8],[592,692]],{type:'FeatureCollection',features:items.map(x=>x.f)}));
+  const inS=new Set(items.map(x=>x.f.properties.i)),rows=VT.meta.rows,tw=g=>rows[g.properties.i][0];
+  const mesh=topojson.mesh(VT,VT.objects.villages,(a,b)=>inS.has(a.properties.i)&&(a===b||!inS.has(b.properties.i)||tw(a)!==tw(b)));
+  svg.innerHTML='<g class="zl">'+items.map(x=>{const k=colorFor(S,x.i);return `<path class="v" data-i="${x.i}" d="${path(x.f)}" style="fill:${k.fill};fill-opacity:${k.op.toFixed(2)}"/>`}).join('')+`<path class="tmesh" d="${path(mesh)}"/></g>`;
+  table(S,d);$('cvill').innerHTML='<p class="note" style="margin:0">點選地圖上的村里，查看該村里所有候選人的得票。</p>';
+}
+function table(S,d){
+  const r=S.r,ord=r.vi.map((v,i)=>i).sort((a,b)=>S.c[5][b]-S.c[5][a]);
+  $('ctabt').textContent=`${S.c[0]} 各村里得票（${r.vi.length} 列）`;
+  const head=['鄉鎮市區','村里','得票','得票率','相對全區'].concat(S.x?[S.x[0]+' 得票',S.x[0]+' 得票率']:[]).concat(S.mc?[`${S.mc[0]}（縣市長）得票率`]:[]);
+  $('ctab').tHead.innerHTML='<tr>'+head.map((h,i)=>`<th${i>1?' class="num"':''}>${esc(h)}</th>`).join('')+'</tr>';
+  $('ctab').tBodies[0].innerHTML=ord.map(i=>{const v=d.vill[r.vi[i]],rel=S.sh[i]-S.avg;return `<tr data-i="${i}"><td>${esc(v[1])}</td><td>${esc(v[2])}${v[0].every(g=>g<0)?' <small style="color:var(--mute)">（無圖）</small>':''}</td><td class="num">${f2(S.c[5][i])}</td><td class="num">${p1(S.sh[i])}</td><td class="num ${rel>=0?'up':'down'}">${rel>=0?'+':''}${rel.toFixed(1)}</td>${S.x?`<td class="num">${f2(S.x[5][i])}</td><td class="num">${p1(S.shx[i])}</td>`:''}${S.mc?`<td class="num">${S.msh[i]==null?'—':p1(S.msh[i])}</td>`:''}</tr>`}).join('');
+  S._csv=[head].concat(ord.map(i=>{const v=d.vill[r.vi[i]];return [v[1],v[2],S.c[5][i],S.sh[i].toFixed(2),(S.sh[i]-S.avg).toFixed(2)].concat(S.x?[S.x[5][i],S.shx[i].toFixed(2)]:[]).concat(S.mc?[S.msh[i]==null?'':S.msh[i].toFixed(2)]:[])}));
+}
+function showVill(i){
+  if(!CUR)return;const {d,S}=CUR,r=S.r,v=d.vill[r.vi[i]],V=r.val[i];
+  svg.querySelectorAll('.v.sel').forEach(e=>e.classList.remove('sel'));
+  svg.querySelectorAll(`.v[data-i="${i}"]`).forEach(e=>{e.classList.add('sel');e.parentNode.insertBefore(e,e.parentNode.lastElementChild)});
+  const list=r.c.map((c,j)=>({c,j,v:c[5][i]})).sort((a,b)=>b.v-a.v);
+  $('cvill').innerHTML=`<h3 style="font-size:20px">${esc(v[1])} ${esc(v[2])}</h3><p class="note" style="margin:2px 0 6px">有效票 ${f2(V)}</p>`+list.map(x=>`<div class="row"${x.j===st.ci?' style="font-weight:700"':''}><span>${esc(x.c[0])}<br><small style="color:var(--mute)">${esc(pname(x.c))}</small></span><div class="track"><div style="width:${V?x.v/V*100:0}%;background:${PCOL[x.c[1]]}"></div></div><span class="num">${p1(V?x.v/V*100:0)}<br><small style="color:var(--mute)">${f2(x.v)}</small></span></div>`).join('');
+}
+svg.addEventListener('click',e=>{const el=e.target.closest('.v');if(el)showVill(+el.dataset.i)});
+$('ctab').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(tr)showVill(+tr.dataset.i)});
+selC.addEventListener('change',()=>openCand(selC.value,0,0));
+selR.addEventListener('change',()=>openCand(st.code,+selR.value,0));
+selK.addEventListener('change',()=>openCand(st.code,st.ri,+selK.value,st.cx));
+selX.addEventListener('change',async()=>{const v=selX.value===''?-1:+selX.value;if(v>=0&&v!==st.ci)mode='cmp';await openCand(st.code,st.ri,st.ci,v,false);setMode(mode,false)});
+$('cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)setMode(b.dataset.m)});
+$('ccopy').addEventListener('click',async()=>{if(!CUR||!CUR.S._csv)return;const t=CUR.S._csv.map(r=>r.map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('ccopied').textContent='已複製到剪貼簿'}catch(e){$('ccopied').textContent='瀏覽器不允許複製'}setTimeout(()=>$('ccopied').textContent='',2500)});
+// search
+q.addEventListener('input',()=>{const s=q.value.trim();if(!s){res.hidden=true;return}
+  const hits=IDX.filter(x=>x[6].includes(s)).sort((a,b)=>(a[6].indexOf(s)-b[6].indexOf(s))||(b[9]-a[9])).slice(0,20);
+  res.innerHTML=hits.length?hits.map((x,k)=>`<li role="option" tabindex="-1" data-k="${IDX.indexOf(x)}"><b>${esc(x[6])}</b> <span class="chip" style="background:${PCOL[x[7]]}">${esc(x[7]==='O'?x[8]:PN[x[7]])}</span> <small>${esc(x[1])}・${esc(x[2]==='m'?'縣市長':'議員 '+x[5])}・${f2(x[9])} 票${x[10]?'・當選':''}</small></li>`).join(''):'<li class="none">找不到符合的候選人</li>';res.hidden=false});
+res.addEventListener('click',e=>{const li=e.target.closest('li[data-k]');if(!li)return;const x=IDX[+li.dataset.k];res.hidden=true;q.value=x[6];openCand(x[0],x[3],x[4])});
+q.addEventListener('keydown',e=>{const items=[...res.querySelectorAll('li[data-k]')];if(e.key==='ArrowDown'&&items.length){e.preventDefault();items[0].focus()}else if(e.key==='Enter'&&items.length){e.preventDefault();items[0].click()}else if(e.key==='Escape')res.hidden=true});
+res.addEventListener('keydown',e=>{const items=[...res.querySelectorAll('li[data-k]')],i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'&&i<items.length-1){e.preventDefault();items[i+1].focus()}else if(e.key==='ArrowUp'){e.preventDefault();(i>0?items[i-1]:q).focus()}else if(e.key==='Enter'&&i>=0){e.preventDefault();items[i].click()}else if(e.key==='Escape'){res.hidden=true;q.focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.cfind'))res.hidden=true});
+function fromHash(){const m=/^#cand-(\d{5})-(\d+)-(\d+)$/.exec(location.hash);if(m){openCand(m[1],+m[2],+m[3],-1,false);return true}return false}
+addEventListener('hashchange',fromHash);
+const fail=m=>{const l=$('cload');if(l)l.textContent=m};
+if(!window.d3||!window.topojson)fail('地圖程式庫載入失敗，請重新整理頁面。');
+else Promise.all([fetch('cand/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}),(window.VPROM||(window.VPROM=fetch('villages.json').then(r=>{if(!r.ok)throw 0;return r.json()})))]).then(([idx,vt])=>{
+  IDX=idx;VT=vt;VF=topojson.feature(vt,vt.objects.villages).features;
+  const seen=new Set();CODES=idx.filter(x=>!seen.has(x[0])&&seen.add(x[0])).map(x=>[x[0],x[1]]);
+  const ord=window.ELC.map(x=>x.name);CODES.sort((a,b)=>ord.indexOf(a[1])-ord.indexOf(b[1]));
+  selC.innerHTML=CODES.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join('');
+  $('cload').remove();
+  if(!fromHash())openCand('63000',0,0,-1,false);
+}).catch(e=>{console.error(e);fail('候選人資料載入失敗，請重新整理頁面。')});
+}
+
 </script>
 </body>
 </html>
