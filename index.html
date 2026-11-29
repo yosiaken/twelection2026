@@ -635,7 +635,7 @@ document.getElementById('rmode').addEventListener('click',e=>{const b=e.target.c
 // 散佈圖
 const sc=document.getElementById('rsc'),tip=document.getElementById('rtip'),fig=document.getElementById('rscfig');
 function corr(a){const n=a.length,mx=d3.mean(a,d=>d.x),my=d3.mean(a,d=>d.y);let sxy=0,sx=0,sy=0;a.forEach(d=>{sxy+=(d.x-mx)*(d.y-my);sx+=(d.x-mx)**2;sy+=(d.y-my)**2});return sxy/Math.sqrt(sx*sy)}
-let scT=d3.zoomIdentity,scZ=null;
+let scT=d3.zoomIdentity,scZ=null,SCP=[];
 function drawSc(){
   if(!R)return;const W=sc.clientWidth,H=sc.clientHeight;if(!W)return;
   const pts=R.filter(r=>r[9]&&r[xp==='K'?7:8]>0).map(r=>({r,x:r[xp==='K'?7:8]/r[9]*100,y:yesR(r),s:r[6]}));
@@ -655,7 +655,8 @@ function drawSc(){
    +`<text x="${(m.l+W-m.r)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mute)">${xp==='K'?'國民黨':'民進黨'}縣市長得票率</text><text transform="translate(12,${(m.t+H-m.b)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="var(--mute)">公投同意率</text>`
    +`<g clip-path="url(#rscclip)">`+pts.sort((a,b)=>b.s-a.s).map(d=>`<circle data-i="${R.indexOf(d.r)}" cx="${x(d.x).toFixed(1)}" cy="${y(d.y).toFixed(1)}" r="${rr(d.s).toFixed(1)}" fill="${col}" fill-opacity=".38" stroke="${col}" stroke-width=".8"/>`).join('')
    +(k>=2.5?pts.filter(d=>{const X=x(d.x),Y=y(d.y);return X>m.l&&X<W-m.r&&Y>m.t&&Y<H-m.b}).slice(0,80).map(d=>`<text x="${(x(d.x)+rr(d.s)+3).toFixed(1)}" y="${(y(d.y)+4).toFixed(1)}" font-size="11" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px;pointer-events:none">${esc(d.r[1])}</text>`).join(''):'')
-   +`</g>`;
+   +`</g><circle class="hov" r="0" fill="none" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>`;
+  SCP=pts.map(d=>({i:R.indexOf(d.r),X:x(d.x),Y:y(d.y),rad:rr(d.s)})).filter(p=>p.X>=m.l&&p.X<=W-m.r&&p.Y>=m.t&&p.Y<=H-m.b);tip.hidden=true;
   if(!scZ){scZ=d3.zoom().scaleExtent([1,12]).extent(()=>[[0,0],[sc.clientWidth,sc.clientHeight]]).translateExtent([[0,0],[1e4,1e4]])
      .on('zoom',e=>{scT=e.transform;drawSc()});d3.select(sc).call(scZ);}
   scZ.translateExtent([[0,0],[W,H]]);
@@ -663,10 +664,17 @@ function drawSc(){
 }
 document.querySelector('.zbtns[data-for="rsc"]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!scZ)return;const s=d3.select(sc);
   if(b.dataset.z==='reset')s.transition().duration(300).call(scZ.transform,d3.zoomIdentity);else s.transition().duration(250).call(scZ.scaleBy,b.dataset.z==='in'?1.8:1/1.8)});
-sc.addEventListener('pointermove',e=>{const c=e.target.closest('circle');if(!c){tip.hidden=true;return}const r=R[+c.dataset.i];
-  tip.textContent=`${r[0]}${r[1]}｜同意率 ${p1(yesR(r))}｜${xp==='K'?'國民黨':'民進黨'} ${p1(r[xp==='K'?7:8]/r[9]*100)}`;tip.hidden=false;
-  const b=fig.getBoundingClientRect();let L=e.clientX-b.left+12;if(L>b.width-220)L=Math.max(4,e.clientX-b.left-220);tip.style.left=L+'px';tip.style.top=(e.clientY-b.top-34)+'px'});
-sc.addEventListener('pointerleave',()=>{tip.hidden=true});
+function nearest(e){if(!SCP.length)return null;const b=sc.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;
+  const lim=e.pointerType==='touch'?40:26;let best=null,bd=Infinity;
+  for(const p of SCP){const dd=Math.hypot(p.X-px,p.Y-py)-p.rad;if(dd<bd){bd=dd;best=p}}return bd<=lim?best:null}
+function hoverAt(e){const hv=sc.querySelector('circle.hov');const p=(e.buttons&&e.pointerType!=='touch')?null:nearest(e);
+  if(!p){tip.hidden=true;if(hv)hv.setAttribute('r',0);return}
+  const r=R[p.i];if(hv){hv.setAttribute('cx',p.X);hv.setAttribute('cy',p.Y);hv.setAttribute('r',p.rad+4)}
+  tip.textContent=`${r[0]}${r[1]}｜同意率 ${p1(yesR(r))}｜${xp==='K'?'國民黨':'民進黨'} ${p1(r[xp==='K'?7:8]/r[9]*100)}｜投票權人 ${f2(r[6])}`;tip.hidden=false;
+  const W=fig.clientWidth,tw=tip.offsetWidth||260;let L=p.X+p.rad+10;if(L+tw>W-4)L=Math.max(4,p.X-p.rad-10-tw);let T=p.Y-38;if(T<4)T=p.Y+p.rad+8;tip.style.left=L+'px';tip.style.top=T+'px'}
+sc.addEventListener('pointermove',hoverAt);
+sc.addEventListener('click',hoverAt);
+sc.addEventListener('pointerleave',()=>{tip.hidden=true;const hv=sc.querySelector('circle.hov');if(hv)hv.setAttribute('r',0)});
 document.getElementById('rxsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;xp=b.dataset.x;document.querySelectorAll('#rxsel button').forEach(x=>x.setAttribute('aria-selected',x===b));if(scZ)d3.select(sc).call(scZ.transform,d3.zoomIdentity);else drawSc()});
 const roSc=new ResizeObserver(drawSc);roSc.observe(sc);
 const fail=m=>{const l=document.getElementById('rload');if(l)l.textContent=m;else console.error(m)};
