@@ -39,12 +39,6 @@ python -m http.server 8000
 # 然後開啟 http://localhost:8000/
 ```
 
-## 部署到 GitHub Pages
-
-1. 將三個檔案放在 repo 根目錄並推送。
-2. 到 repo 的 **Settings → Pages**，Source 選擇 `main` 分支、`/ (root)`。
-3. 稍候即可於 `https://<帳號>.github.io/<repo>/` 瀏覽。
-
 ## 外部相依
 
 | 資源 | 來源 |
