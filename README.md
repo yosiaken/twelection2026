@@ -29,6 +29,7 @@ index.html      主頁面（HTML、CSS、JavaScript 與縣市層級資料皆在�
 towns.json      鄉鎮市區界線（TopoJSON）與各鄉鎮的公投、縣市長、議員、鄉鎮市長資料
 villages.json   村里界線（TopoJSON）與各村里的村里長選舉結果
 solo.json       同額競選（只有 1 位候選人）的村里清單
+refvill.json    公投第 22 案各村里開票結果（村里排名用，依需要載入）
 cand/index.json 全部縣市長、議員候選人索引
 cand/<代碼>.json 各縣市候選人在各村里的得票（依需要載入）
 ```
