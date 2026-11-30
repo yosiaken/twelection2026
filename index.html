@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 九合一開票分析</title>
+<script>
+/* Google Analytics：只在 GitHub Pages（*.github.io）載入，claude.ai 等其他環境不載入 */
+(function(){var id='G-46QF7ENMB2';if(!/(^|\.)github\.io$/.test(location.hostname))return;
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id);
+var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);})();
+/* 自訂事件：沒有載入 GA 時不做任何事 */
+window.track=function(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}};
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -407,7 +415,7 @@ html{scroll-padding-top:60px}
     <li><a href="https://news.nextapple.com/politics/20261129/EBF887A4DAB40BA840578D4B26272C69">壹蘋新聞網｜藍守 11 縣市、綠擴至 10</a></li>
     <li><a href="https://0u0n.org/councilor">0u0n.org｜各縣市議員政黨席次</a></li>
   </ul>
-  <p class="note" style="margin-top:20px">程式碼採 MIT 授權；彙整資料與分析內容採 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant">CC BY-NC 4.0</a>（姓名標示－非商業性）授權。原始選舉資料來自中央選舉委員會，地圖界線來自 taiwan-atlas／內政部國土測繪中心。</p>
+  <p class="note" style="margin-top:20px">程式碼採 MIT 授權；彙整資料與分析內容採 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant">CC BY-NC 4.0</a>（姓名標示－非商業性）授權。原始選舉資料來自中央選舉委員會，地圖界線來自 taiwan-atlas／內政部國土測繪中心。本站在 GitHub Pages 上使用 Google Analytics 統計瀏覽情形（會使用 cookie）。</p>
 </div></footer>
 
 <script>
@@ -846,12 +854,13 @@ document.querySelector('#crate tbody').innerHTML=CR.map(r=>`<tr><td>${r[0]}</td>
 const nav=document.querySelector('nav.scroll');
 const links=[...nav.querySelectorAll('a[href^="#"]')];
 const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
-let last=null,tick=false;
+let last=null,tick=false;const seenSec=new Set();
 function upd(){tick=false;
   const off=nav.getBoundingClientRect().bottom+24;let cur=null;
   for(const s of secs){if(s.getBoundingClientRect().top<=off)cur=s}
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
   if(cur===last)return;last=cur;
+  if(cur&&!seenSec.has(cur.id)){seenSec.add(cur.id);const lk=links.find(a=>a.getAttribute('href')==='#'+cur.id);window.track&&track('section_view',{section_id:cur.id,section_name:lk?lk.textContent:cur.id})}
   links.forEach(a=>{const on=cur&&a.getAttribute('href')==='#'+cur.id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','true');
     const l=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;nav.scrollTo({left:Math.max(0,l),behavior:'smooth'})}else a.removeAttribute('aria-current')});
 }
@@ -878,7 +887,7 @@ async function openCand(code,ri,ci,cx=-1,push=true){
   if(st.code!==code||st.ri!==ri){selR.value=ri;fillCands(r)}
   st={code,ri,ci,cx:cx===ci?-1:cx};selK.value=ci;selX.value=st.cx<0?'':st.cx;
   const cb=document.querySelector('#cmode [data-m=cmp]');cb.disabled=st.cx<0;if(st.cx<0&&mode==='cmp')setMode('share',false);
-  if(push)try{history.replaceState(null,'','#cand-'+code+'-'+ri+'-'+ci)}catch(e){}
+  if(push){try{history.replaceState(null,'','#cand-'+code+'-'+ri+'-'+ci)}catch(e){}const cc=r.c[ci];window.track&&track('candidate_select',{county:d.county,race:r.t==='m'?'縣市長':'議員 '+r.d,candidate:cc[0],party:pname(cc)})}
   draw(d);
 }
 function setMode(m,redraw=true){mode=m;document.querySelectorAll('#cmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));if(redraw&&st.code)load(st.code).then(draw)}
@@ -1096,6 +1105,14 @@ else fetch('towns.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
 }).catch(e=>{console.error(e);fail('資料載入失敗，請重新整理頁面。')});
 }
 
+</script>
+<script>
+{
+const SEL={vcounty:'村里長',rcounty:'公投',tcounty:'鄉鎮版圖',icounty:'無效票'};
+const TAB={vmode:'村里長',rmode:'公投',tlayer:'鄉鎮版圖',ielec:'無效票',splitparty:'首長vs議員',splitsort:'首長vs議員',rxsel:'公投散佈圖',rrkU:'公投排名',cmode:'候選人查詢'};
+document.addEventListener('change',e=>{const m=SEL[e.target.id];if(m&&window.track)track('map_filter',{map:m,filter_type:'縣市',value:e.target.value||'全台'})});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.parentElement)return;const m=TAB[b.parentElement.id];if(m&&window.track)track('map_filter',{map:m,filter_type:'圖層',value:b.textContent.trim()})});
+}
 </script>
 </body>
 </html>
