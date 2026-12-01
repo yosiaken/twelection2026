@@ -181,7 +181,7 @@ html{scroll-padding-top:60px}
 </div></header>
 
 <nav class="scroll" aria-label="章節">
-  <a href="#map">縣市版圖</a><a href="#margin">勝負差距</a><a href="#flips">政黨輪替</a><a href="#six">六都比較</a><a href="#council">議會席次</a><a href="#split">首長vs議員</a><a href="#town">鄉鎮版圖</a><a href="#cand">候選人</a><a href="#village">村里長</a><a href="#ref">公投</a><a href="#invalid">無效票</a><a href="#notes">資料說明</a>
+  <a href="#map">縣市版圖</a><a href="#margin">勝負差距</a><a href="#flips">政黨輪替</a><a href="#six">六都比較</a><a href="#council">議會席次</a><a href="#split">首長vs議員</a><a href="#town">鄉鎮版圖</a><a href="#cand">候選人</a><a href="#village">村里長</a><a href="#ref">公投</a><a href="#invalid">無效票</a><a href="#decl">具結聲明</a><a href="#notes">資料說明</a>
 </nav>
 
 <section class="band" id="map"><div class="wrap">
@@ -399,6 +399,30 @@ html{scroll-padding-top:60px}
   <h3 style="font-size:20px;margin:32px 0 4px">各縣市無效票比例</h3>
   <div class="scroll" style="margin-top:8px"><table id="itable"><thead></thead><tbody></tbody></table></div>
   <p class="note">無效票比例＝無效票數 ÷ 投票數，依中選會各投開票所得票數一覽表的「無效票數」「投票數」欄位按鄉鎮市區加總。公投投票權人含 18、19 歲。村里長同額與有競爭村里的比較，以各村里的開票結果分組加總。</p>
+</div></section>
+
+<section class="band" id="decl"><div class="wrap">
+  <h2 id="dtitle">候選人具結聲明：1,574 位縣市長、議員候選人中，26 位至少一項未勾選</h2>
+  <p class="lede">本次選舉公報的候選人欄位新增「候選人之具結情形」，列出兩項聲明供候選人勾選：「確未在大陸地區設有戶籍（含大陸地區居民身分證及定居證）或領用大陸地區護照」與「確不具中華民國以外國家國籍」。<b>聲明並非強制，未勾選只代表候選人沒有在公報上作出該項聲明，不代表具有上述身分。</b></p>
+  <div class="kpis" id="dkpis"></div>
+  <h3 style="font-size:20px;margin:32px 0 4px">勾選與否 vs 當選率</h3>
+  <div class="vctl" style="margin-top:8px">
+    <span class="kicker">分組</span><div class="tabs" role="tablist" aria-label="分組方式" id="dgrp"><button role="tab" data-v="party" aria-selected="true">依政黨</button><button role="tab" data-v="county" aria-selected="false">依縣市</button></div>
+  </div>
+  <div class="vctl" style="margin-top:8px">
+    <span class="kicker">聲明</span><div class="tabs" role="tablist" aria-label="聲明項目" id="dq"><button role="tab" data-v="any" aria-selected="true">任一未勾</button><button role="tab" data-v="A" aria-selected="false">未勾大陸戶籍</button><button role="tab" data-v="B" aria-selected="false">未勾外國國籍</button><button role="tab" data-v="both" aria-selected="false">兩項皆未勾</button></div>
+  </div>
+  <label style="display:inline-flex;gap:6px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="donly" checked> 只列出有未勾選者的分組</label>
+  <div class="scroll" style="margin-top:8px"><table id="dcmp"><thead></thead><tbody></tbody></table></div>
+  <p class="note">只計議員候選人（縣市長候選人全部勾選）。當選率＝當選人數 ÷ 候選人數。當選率差距以<b style="color:light-dark(#6d28d9,#b69cf5)">紫色</b>表示未勾選者當選率較高、<b style="color:light-dark(#c2410c,#fb923c)">橘色</b>表示較低。未勾選者人數很少，比例容易受個別候選人影響，僅供參考，也不代表兩者有因果關係；當選與否還受選區應選席次、政黨提名策略等因素影響。</p>
+  <h3 style="font-size:20px;margin:32px 0 4px">未勾選候選人與所屬選區</h3>
+  <div class="vctl" style="margin-top:8px"><label class="vsel"><span>縣市</span><select id="dco"><option value="">全部縣市</option></select></label><div class="tabs" role="tablist" aria-label="篩選" id="dwin"><button role="tab" data-v="all" aria-selected="true">全部</button><button role="tab" data-v="1" aria-selected="false">只看當選</button><button role="tab" data-v="0" aria-selected="false">只看未當選</button></div></div>
+  <div class="scroll" style="margin-top:8px"><table id="dlist"><thead></thead><tbody></tbody></table></div>
+  <p class="note">「同黨本選區」為該候選人推薦政黨（無黨籍則為所有無黨籍候選人）在同一選舉區的當選數／提名數；「縣市長」為本次選舉的當選人，姓名顏色代表其推薦政黨。</p>
+  <h3 style="font-size:20px;margin:32px 0 4px">各縣市</h3>
+  <p class="note" style="margin-top:0">只列出有未勾選者的縣市，其餘縣市的候選人兩項皆有勾選。括號內為其中的當選人數。</p>
+  <div class="scroll" style="margin-top:8px"><table id="dcounty"><thead></thead><tbody></tbody></table></div>
+  <p class="note">資料來源：中選會「選舉及公民投票公報」網站上 115 年直轄市長、縣市長、直轄市議員、縣市議員選舉公報 PDF（共 203 檔）。有文字層的公報以程式定位兩項聲明並判讀勾選框，所有判為未勾選者皆逐一對照公報原圖確認；圖檔型公報（高雄、桃園、南投、雲林、澎湖等）以 AI 輔助逐一判讀，未勾選者同樣經人工核對原圖。另有 <span id="dinf">27</span> 位因姓名無法自動對應，但其所在公報檔案中的未勾選方框都已確認屬於其他候選人（多數檔案完全沒有未勾選），因此推定為兩項皆勾選，其中部分已再對照原圖確認。若發現誤植，歡迎透過 GitHub 回報。</p>
 </div></section>
 
 <footer class="band" id="notes"><div class="wrap">
@@ -1167,5 +1191,59 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 }
 </script>
 
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PN={K:'國民黨',D:'民進黨',P:'民眾黨',I:'無黨籍',O:'其他政黨'};
+const PTC={K:'light-dark(#1f4fa8,#86aaf2)',D:'light-dark(#1d7a37,#63d384)',P:'light-dark(#11787d,#5fd6dc)',I:'var(--mute)',O:'light-dark(#7d579a,#cbaee0)'},PDC={K:'var(--K)',D:'var(--D)',P:'var(--P)',I:'var(--I)',O:'var(--O)'};
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'–',fmt=n=>n.toLocaleString('en-US');
+function sortable(tb,cols,rows,init){let k=init[0],dir=init[1];
+  function draw(){const c=cols.find(c=>c.k===k);const r=!c?rows.slice():rows.slice().sort((a,b)=>{const x=c.v(a),y=c.v(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'zh-Hant'))*dir||a._o-b._o});
+    tb.tHead.innerHTML='<tr>'+cols.map(c=>{const on=c.k===k;return `<th${c.num?' class="num"':''} aria-sort="${on?(dir>0?'ascending':'descending'):'none'}"><button type="button" class="sortb${on?' on':''}" data-k="${c.k}">${esc(c.l)}<span aria-hidden="true">${on?(dir>0?' ▲':' ▼'):' ↕'}</span></button></th>`}).join('')+'</tr>';
+    tb.tBodies[0].innerHTML=r.map(x=>'<tr>'+cols.map(c=>`<td${c.num?' class="num"':''}>${c.h?c.h(x):esc(c.v(x))}</td>`).join('')+'</tr>').join('')}
+  if(tb._h)tb.tHead.removeEventListener('click',tb._h);tb._h=e=>{const b=e.target.closest('.sortb');if(!b)return;const nk=b.dataset.k;if(nk===k)dir=-dir;else{k=nk;dir=cols.find(c=>c.k===nk).num?-1:1}draw();const nb=tb.tHead.querySelector(`.sortb[data-k="${nk}"]`);if(nb)nb.focus()};tb.tHead.addEventListener('click',tb._h);
+  rows.forEach((r,i)=>r._o=i);draw()}
+Promise.all([fetch('cand/index.json').then(r=>r.json()),fetch('decl.json').then(r=>r.json())]).then(([idx,D])=>{
+  const CO=[...new Set(idx.map(r=>r[1]))];const C=idx.map((r,i)=>{const s=+D.s[i];return {coi:CO.indexOf(r[1]),co:r[1],t:r[2],race:r[5],name:r[6],p:r[7],pn:r[7]==='O'?(r[8]||'其他政黨'):PN[r[7]],win:r[10],A:s>>1&1,B:s&1}});
+  const N=C.length,nA=C.filter(c=>!c.A).length,nB=C.filter(c=>!c.B).length,n0=C.filter(c=>!c.A&&!c.B).length,nAny=C.filter(c=>!c.A||!c.B).length;
+  $('dinf').textContent=D.infer.length;const wA=C.filter(c=>!c.A&&c.win).length,wB=C.filter(c=>!c.B&&c.win).length,w0=C.filter(c=>!c.A&&!c.B&&c.win).length;
+  $('dkpis').innerHTML=[['候選人',fmt(N),'縣市長 '+C.filter(c=>c.t==='m').length+'、議員 '+C.filter(c=>c.t==='c').length],['兩項皆勾選',fmt(N-nAny),pct(N-nAny,N)],['未勾「大陸戶籍」聲明',nA,pct(nA,N),wA],['未勾「外國國籍」聲明',nB,pct(nB,N),wB],['兩項皆未勾',n0,pct(n0,N),w0]].map(([l,v,s,wn])=>`<div class="kpi"><b>${v}${wn==null?'':`<em style="font-style:normal;font-size:.5em;font-weight:700;margin-left:10px;color:light-dark(#c2410c,#f59e42)">當選 ${wn} 人</em>`}</b><span>${l}（${s}）</span></div>`).join('');
+  const agg=key=>{const m=new Map();C.forEach(c=>{const g=key(c);if(!m.has(g))m.set(g,{g,n:0,a:0,b:0,any:0,both:0,nw:0,aw:0,bw:0,anyw:0,bothw:0});const o=m.get(g),w=c.win?1:0,x=!c.A||!c.B,y=!c.A&&!c.B;o.n++;o.nw+=w;o.a+=!c.A;o.aw+=!c.A&&w;o.b+=!c.B;o.bw+=!c.B&&w;o.any+=x;o.anyw+=x&&w;o.both+=y;o.bothw+=y&&w});return [...m.values()]};
+  const wn=(v,w)=>`${v}<span style="color:var(--mute)">（${w}）</span>`;
+  const gcols=l=>[{k:'g',l,v:x=>x.g},{k:'n',l:'候選人（當選）',num:1,v:x=>x.n,h:x=>wn(x.n,x.nw)},{k:'a',l:'未勾大陸戶籍（當選）',num:1,v:x=>x.a,h:x=>wn(x.a,x.aw)},{k:'b',l:'未勾外國國籍（當選）',num:1,v:x=>x.b,h:x=>wn(x.b,x.bw)},{k:'r',l:'任一未勾比例',num:1,v:x=>x.any/x.n,h:x=>`${pct(x.any,x.n)}<span style="color:var(--mute)">（${x.any} 人）</span>`},{k:'r2',l:'兩項皆未勾比例',num:1,v:x=>x.both/x.n,h:x=>`${pct(x.both,x.n)}<span style="color:var(--mute)">（${x.both} 人）</span>`}];
+  const ORDP=['國民黨','民進黨','民眾黨','無黨籍'];
+  sortable($('dcounty'),gcols('縣市'),agg(c=>c.co).filter(o=>o.any),['r',-1]);
+  const yes='<span style="color:var(--mute)">☑ 已勾</span>',no='<b>☐ 未勾</b>';
+  // 縣市長當選人
+  const MAY={};C.forEach(c=>{if(c.t==='m'&&c.win)MAY[c.co]=c});
+  // 選區統計
+  const DS={};C.forEach(c=>{if(c.t!=='c')return;const k=c.co+'|'+c.race;const d=DS[k]||(DS[k]={n:0,w:0,p:{}});d.n++;d.w+=c.win;const pp=d.p[c.pn]||(d.p[c.pn]={n:0,w:0});pp.n++;pp.w+=c.win});
+  const U=C.filter(c=>!c.A||!c.B).map(c=>{const d=DS[c.co+'|'+c.race],pp=d.p[c.pn],m=MAY[c.co];return Object.assign({},c,{seat:d.w,dn:d.n,pw:pp.w,pnn:pp.n,mayor:m?`${m.name}（${m.pn}）`:'–',mp:m?m.pn:'',mn:m?m.name:'',mpc:m?m.p:''})});
+  const lcols=[{k:'co',l:'縣市',v:x=>x.coi,h:x=>esc(x.co)},{k:'race',l:'選舉區',v:x=>x.race},{k:'name',l:'姓名',v:x=>x.name},{k:'pn',l:'推薦政黨',v:x=>x.pn,h:x=>`<span style="font-weight:700;color:${PTC[x.p]||PTC.O}"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:${PDC[x.p]||PDC.O}"></i>${esc(x.pn)}</span>`},{k:'win',l:'結果',v:x=>x.win,h:x=>x.win?'<b>當選</b>':'未當選'},{k:'A',l:'大陸戶籍聲明',v:x=>x.A,h:x=>x.A?yes:no},{k:'B',l:'外國國籍聲明',v:x=>x.B,h:x=>x.B?yes:no},{k:'seat',l:'選區應選／候選',num:1,v:x=>x.seat,h:x=>`${x.seat}／${x.dn}`},{k:'pr',l:'同黨本選區當選／提名',num:1,v:x=>x.pw/x.pnn,h:x=>`${x.pw}／${x.pnn}（${pct(x.pw,x.pnn)}）`},{k:'mayor',l:'縣市長',v:x=>x.mp+x.mayor,h:x=>x.mn?`<span style="font-weight:700;color:${PTC[x.mpc]||PTC.O}" title="${esc(x.mp)}">${esc(x.mn)}</span>`:'–'}];
+  let WF='all';
+  const drawList=()=>{const co=$('dco').value;$('dlist').tHead.innerHTML='';sortable($('dlist'),lcols,U.filter(x=>(WF==='all'||String(x.win)===WF)&&(!co||x.co===co)),['co',1])};
+  {const cnt={};U.forEach(x=>cnt[x.co]=(cnt[x.co]||0)+1);$('dco').insertAdjacentHTML('beforeend',Object.keys(cnt).sort((a,b)=>CO.indexOf(a)-CO.indexOf(b)).map(c=>`<option value="${esc(c)}">${esc(c)}（${cnt[c]} 人）</option>`).join(''));
+   $('dco').addEventListener('change',()=>{drawList();if(window.track)track('map_filter',{section:'decl',control:'dco',value:$('dco').value})})}
+  // 勾選 vs 當選率
+  let G='party',Q='any';
+  const miss={any:c=>!c.A||!c.B,A:c=>!c.A,B:c=>!c.B,both:c=>!c.A&&!c.B};
+  const ccols=[{k:'g',l:'分組',v:x=>x.o,h:x=>esc(x.g)},
+    {k:'un',l:'未勾：人數',num:1,v:x=>x.un},{k:'uw',l:'當選',num:1,v:x=>x.uw},{k:'ur',l:'當選率',num:1,v:x=>x.un?x.uw/x.un:-1,h:x=>x.un?pct(x.uw,x.un):'–'},
+    {k:'cn',l:'已勾：人數',num:1,v:x=>x.cn},{k:'cw',l:'當選',num:1,v:x=>x.cw},{k:'cr',l:'當選率',num:1,v:x=>x.cw/x.cn,h:x=>pct(x.cw,x.cn)},
+    {k:'d',l:'當選率差距（未勾－已勾）',num:1,v:x=>x.un?x.uw/x.un-x.cw/x.cn:-9,h:x=>{if(!x.un)return '–';const d=(x.uw/x.un-x.cw/x.cn)*100,w=Math.min(Math.abs(d),100)*0.6,col=Math.abs(d)<0.05?'var(--mute)':d<0?'light-dark(#c2410c,#fb923c)':'light-dark(#6d28d9,#b69cf5)';return `<span style="display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;color:${col};font-weight:700">${d>0?'+':''}${d.toFixed(1)} 個百分點<span style="display:inline-block;width:60px;height:8px;background:var(--line);position:relative"><span style="position:absolute;top:0;height:8px;${d<0?'right:30px':'left:30px'};width:${w/2}px;background:${col}"></span></span></span>`}}];
+  const drawCmp=()=>{const f=miss[Q],m=new Map();
+    C.forEach(c=>{if(c.t!=='c')return;const g=G==='party'?(ORDP.includes(c.pn)?c.pn:'其他政黨'):c.co;if(!m.has(g))m.set(g,{g,o:G==='party'?((ORDP.indexOf(g)+5)%5):c.coi,un:0,uw:0,cn:0,cw:0});const o=m.get(g);if(f(c)){o.un++;o.uw+=c.win}else{o.cn++;o.cw+=c.win}});
+    let rows=[...m.values()].sort((a,b)=>a.o-b.o);if($('donly').checked)rows=rows.filter(r=>r.un);
+    const T=rows.reduce((t,r)=>{['un','uw','cn','cw'].forEach(k=>t[k]+=r[k]);return t},{g:'合計（所列分組）',o:99,un:0,uw:0,cn:0,cw:0});
+    $('dcmp').tHead.innerHTML='';sortable($('dcmp'),ccols,rows,[null,1]);
+    const old=$('dcmp').tFoot;if(old)old.remove();
+    $('dcmp').insertAdjacentHTML('beforeend','<tfoot><tr>'+ccols.map(c=>`<td${c.num?' class="num"':''}><b>${c.h?c.h(T):esc(c.v(T))}</b></td>`).join('')+'</tr></tfoot>')};
+  const tabs=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[role=tab]');if(!b)return;[...$(id).querySelectorAll('button')].forEach(x=>x.setAttribute('aria-selected',x===b));fn(b.dataset.v);if(window.track)track('map_filter',{section:'decl',control:id,value:b.dataset.v})});
+  tabs('dgrp',v=>{G=v;$('donly').checked=v==='county';drawCmp()});tabs('dq',v=>{Q=v;drawCmp()});tabs('dwin',v=>{WF=v;drawList()});
+  $('donly').addEventListener('change',drawCmp);$('donly').checked=false;
+  drawCmp();drawList();
+}).catch(()=>{$('dkpis').innerHTML='<p class="note">資料載入失敗。</p>'});
+}
+</script>
 </body>
 </html>
