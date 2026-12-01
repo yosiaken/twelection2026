@@ -14,7 +14,7 @@ window.track=function(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}};
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 選舉之夜報社圖表台——冷靜、精確、以數字說話
    IDEA: 開票夜的「版圖看板」：一張依當選政黨上色的台灣縣市地圖
@@ -207,21 +207,182 @@ tfoot td{border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);bord
 }
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.tabs button,.vsel select,.cgrow input{transition:none}}
+/* ── 改版 ──
+   頁首以比分式大數字呈現縣市長席次，是全頁唯一的大膽元素；
+   其餘維持安靜：紙白底、墨色字、政黨色只用於資料，圈選章紅只用在「目前位置」與焦點。 */
+:root{--red:light-dark(#c4262e,#ff6159);--bg:light-dark(#fbfbf9,#121418);--panel:light-dark(#f3f3f0,#191c21);--line:light-dark(#e3e3df,#2a2e34);--num:"Barlow Condensed","Noto Sans TC",system-ui,sans-serif}
+.hero{padding-top:clamp(32px,6vw,80px);padding-bottom:8px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.hero h1{font-size:clamp(34px,5.2vw,62px);line-height:1.08;letter-spacing:-.01em;margin:.25em 0 .4em}
+.hero .lede{font-size:clamp(16px,1.35vw,18px);line-height:1.75;max-width:40em}
+[hidden]{display:none!important}
+.tally{margin:0;border-top:4px solid var(--ink)}
+.tally figcaption{font-size:13px;color:var(--mute);padding:8px 0 0}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;column-gap:clamp(8px,1.5vw,20px);padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.score .side{display:flex;flex-direction:column;color:var(--pc)}
+.score .side:last-child{align-items:flex-end;text-align:right}
+.score .side b{font-family:var(--num);font-weight:700;font-size:clamp(104px,12vw,184px);line-height:.86;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score .sp{font-weight:900;font-size:clamp(18px,1.6vw,22px);margin-top:10px;color:var(--pc)}
+.score .sd{font-size:13px;color:var(--mute);margin-top:2px}
+.score .colon{font-style:normal;font-family:var(--num);font-weight:500;font-size:clamp(64px,7vw,110px);line-height:1.1;color:var(--line);align-self:start;padding-top:clamp(4px,1vw,14px)}
+.others{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.others i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:6px}
+.kpis{gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.kpi{border-top:0;border-left:1px solid var(--line);padding:14px 16px 12px}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi b{font-family:var(--num);font-weight:600;font-size:clamp(32px,3.4vw,44px);line-height:1;letter-spacing:0}
+.kpi span{font-size:13px}
+h2{font-size:clamp(24px,2.7vw,34px);line-height:1.18;margin-bottom:.35em}
+.band{padding-block:clamp(36px,5vw,72px)}
+.lede{line-height:1.7}
+:focus-visible{outline-color:var(--red)}
+.tabs button:focus-visible,.zbtns button:focus-visible,.sortb:focus-visible,.tile:focus-visible{outline-color:var(--red)}
+nav.scroll a.on{background:var(--red);color:#fff}
+nav.scroll a.on:hover,nav.scroll a.on:focus-visible{background:var(--red)}
+nav.scroll .ng{display:none}
+
+/* 勝負差距：對決條 */
+.duelhi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(12px,2vw,24px);margin:22px 0 8px}
+.hi{border-top:4px solid var(--ink);padding-top:10px}
+.hi .hn{font-weight:900;font-size:18px}
+.hi .hv{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}
+.hi .hv b{font-family:var(--num);font-weight:700;font-size:clamp(64px,7vw,104px);line-height:.9;letter-spacing:-.02em}
+.hi .hv span{font-size:15px;color:var(--mute)}
+.hi .hp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:15px;font-variant-numeric:tabular-nums}
+.hi .hp b{font-weight:900}
+.hi .hvs{color:var(--mute);font-size:13px}
+.dband{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;margin:28px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.dband span{font-size:13px;color:var(--mute);font-weight:500}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:clamp(20px,3vw,40px)}
+.duel{padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;font-size:15px}
+.dh>b{font-weight:900}
+.dg{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dg b{font-family:var(--num);font-size:18px;font-weight:700;color:var(--ink)}
+.dbar{position:relative;display:flex;height:28px;border-radius:3px;overflow:hidden}
+.dbar>span{display:flex;align-items:center;min-width:0;height:100%}
+.dbar .dw{justify-content:flex-start;padding-left:8px}
+.dbar .dl{flex:1;justify-content:flex-end;padding-right:8px}
+.dbar .dl em{color:var(--ink);text-shadow:none;font-weight:500}
+.dbar em{font-style:normal;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px rgba(0,0,0,.35)}
+.dbar .dmid{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--bg)}
+
+/* 政黨輪替：流向 */
+.netchg{display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,40px);margin:20px 0 6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.netchg div{display:flex;align-items:baseline;gap:8px;color:var(--pc)}
+.netchg b{font-family:var(--num);font-weight:700;font-size:clamp(48px,5vw,72px);line-height:.95}
+.netchg span{font-weight:900;font-size:16px}
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:4px clamp(20px,3vw,40px)}
+.flow{padding:14px 0;border-bottom:1px solid var(--line)}
+.fh{display:flex;align-items:center;gap:8px}
+.fh .fa{color:var(--mute)}
+.fh b{margin-left:auto;font-family:var(--num);font-weight:700;font-size:34px;line-height:1}
+.fbar{height:6px;border-radius:3px;margin:8px 0 8px;min-width:24px}
+.fl{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.fl li{display:flex;gap:10px;align-items:baseline;font-size:14px}
+.fl li b{min-width:4.2em}
+.fl li span{color:var(--mute);font-variant-numeric:tabular-nums}
+.dnat{margin:22px 0 4px;padding-top:10px;border-top:4px solid var(--ink)}
+.dbar.dbig{height:40px}.dbar.dbig em{font-size:14px}
+.d6{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:1px 6px;border:1px solid var(--ink);border-radius:3px;vertical-align:2px}
+
+/* 議會：半圓議席圖 */
+.hemi-nat{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin:22px 0 10px}
+.hemi-nat svg{display:block;width:100%;height:auto}
+.hn-num{display:grid;gap:2px}
+.hn-num>div{display:flex;align-items:baseline;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.hn-num b{font-family:var(--num);font-weight:700;font-size:clamp(36px,3.6vw,52px);line-height:1;min-width:2.4em;color:var(--pc)}
+.hn-num span{font-weight:700;font-size:15px}
+.hn-num i,.hml i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:6px}
+.hemis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:20px clamp(16px,2.4vw,28px);margin-top:8px}
+.hm{padding-top:8px;border-top:1px solid var(--line)}
+.hmh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.hmh b{font-weight:900;font-size:16px}
+.hmh span{font-size:13px;color:var(--mute)}
+.hm svg{display:block;width:100%;height:auto}
+.hml{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.hmm{margin-top:6px;font-size:13px;color:var(--mute)}
+details.tbl{margin-top:20px}
+details.tbl summary{cursor:pointer;font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center}
+.crn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px clamp(16px,2.4vw,28px)}
+.crn>div{border-top:4px solid var(--pc);padding-top:8px}
+.crn b{font-family:var(--num);font-weight:700;font-size:clamp(38px,3.8vw,52px);line-height:1}
+.crn b small{font-size:.5em;margin-left:2px}
+.crn span{display:block;font-weight:900;font-size:15px;margin-top:4px}
+.crn em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin:2px 0 6px}
+@media(max-width:820px){.hemi-nat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hemis{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}.hmh b{font-size:15px}.hn-num{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.hn-num .note{grid-column:1/-1}}
+
+/* 首長 vs 議員：斜率圖 */
+.slope{display:block;width:100%;max-width:720px;height:auto;overflow:visible;font-family:"Noto Sans TC",sans-serif;font-size:14px}
+.slope .sh{font-weight:900;font-size:15px;fill:var(--ink)}
+.slope .sv{font-family:var(--num);font-weight:700;font-size:20px}
+.slope.sm{font-size:12px}.slope.sm .sv{font-size:16px}.slope.sm tspan[font-size]{font-size:10.5px}
+
+.mslopes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:18px clamp(14px,2vw,24px);margin-top:14px}
+.ms{border-top:1px solid var(--line);padding-top:6px}
+.msh{font-weight:900;font-size:15px;display:flex;justify-content:space-between}
+.ms svg{display:block;width:100%;height:auto;font-family:var(--num);font-weight:700;font-size:13px;overflow:visible}
+.ms svg .ax{font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:11px;fill:var(--mute)}
+@media(max-width:600px){.mslopes{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}}
+
+/* 地圖章節：右側讀數面板 */
+.vgrid>div:last-child>div:first-child:not(.card){border-top:4px solid var(--ink);padding-top:10px}
+.vgrid .kicker:first-child{color:var(--ink);font-weight:700}
+.vbar{height:22px;border-radius:2px;margin:8px 0 12px}
+.vleg{gap:7px 12px;font-size:15px}
+.vleg .num{font-family:var(--num);font-weight:700;font-size:20px;line-height:1.1}
+.vleg i{width:12px;height:12px;border-radius:50%}
+/* 章節框架：不再交錯底色，每章以粗墨線開頭，左上標示所屬選舉類別 */
+.band+.band{border-top:0}
+main .band,body>section.band{padding-block:clamp(28px,3.6vw,52px)}
+body>section.band>.wrap,body>footer.band>.wrap{border-top:4px solid var(--ink);padding-top:12px}
+.sg{margin:0 0 clamp(14px,1.6vw,22px);font-size:13px;color:var(--mute);font-weight:500;display:flex;gap:10px;align-items:baseline}
+.sg b{color:var(--ink);font-weight:700}
+.card{background:var(--panel);border-color:transparent}
+.fcard{background:var(--bg)}
+.tabs button{background:transparent}
+.tabs button[aria-selected=true]{background:var(--ink)}
+
+@media(max-width:900px){.herogrid{grid-template-columns:minmax(0,1fr);align-items:start}.tally{max-width:520px}}
+@media(max-width:600px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:0}
+  .kpi,.kpi:first-child{border-left:0;padding:12px 0;border-bottom:1px solid var(--line)}
+  .kpi:nth-child(even){padding-left:12px;border-left:1px solid var(--line)}
+  .kpi b{font-size:32px}
+}
+/* 寬螢幕：章節導覽改為左側欄，依選舉類別分組 */
+@media(min-width:1180px){
+  body{padding-left:224px}
+  html{scroll-padding-top:20px}
+  nav.scroll{position:fixed;left:0;top:0;bottom:0;width:224px;flex-direction:column;align-items:stretch;gap:0;white-space:normal;overflow-x:hidden;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:26px 18px 26px 20px;-webkit-mask-image:none;mask-image:none}
+  nav.scroll::before{content:"2026 九合一\A開票分析";white-space:pre;font-weight:900;font-size:19px;line-height:1.25;margin-bottom:10px}
+  nav.scroll .ng{display:block;font-size:12px;color:var(--mute);margin:18px 0 4px;padding-left:15px}
+  nav.scroll a{padding:6px 12px;border-radius:0;border-left:3px solid transparent;font-size:15px}
+  nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel)}
+  nav.scroll a.on,nav.scroll a.on:hover,nav.scroll a.on:focus-visible{background:none;color:var(--ink);border-left-color:var(--red);font-weight:700}
+  nav.scroll a[href="#notes"]{margin-top:18px}
+}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band" style="padding-bottom:12px"><div class="wrap">
-  <div class="kicker">2026 地方公職人員選舉｜11 月 28 日投開票・開票完成資料</div>
+<header class="band hero"><div class="wrap">
+  <div class="herogrid"><div class="herotext">
+  <div class="kicker">2026 地方公職人員選舉，11 月 28 日投開票，開票完成資料</div>
   <h1>藍 11、綠 10：民進黨翻下 6 縣市，國民黨守住北北基桃</h1>
   <p class="lede">22 縣市長中，民進黨從 2022 年的 5 席增至 10 席，拿下台中、新竹縣、彰化、雲林、嘉義市、宜蘭；國民黨保住六都中的台北、新北、桃園，並收復澎湖。雲林（173 票）與花蓮（357 票）差距極小，已有候選人表示將聲請驗票。</p>
-  <div class="seatbar" id="seatbar" role="img" aria-label="縣市長席次"></div>
-  <div class="legend" id="seatlegend"></div>
+  </div>
+  <figure class="tally" id="tally" aria-label="縣市長席次計票板"></figure>
+  </div>
+  <div class="seatbar" id="seatbar" role="img" aria-label="縣市長席次" hidden></div>
+  <div class="legend" id="seatlegend" hidden></div>
   <div class="kpis" id="kpis"></div>
 </div></header>
 
 <nav class="scroll" aria-label="章節">
-  <a href="#map">縣市版圖</a><a href="#margin">勝負差距</a><a href="#flips">政黨輪替</a><a href="#six">六都比較</a><a href="#council">議會席次</a><a href="#split">首長vs議員</a><a href="#town">鄉鎮版圖</a><a href="#cand">候選人</a><a href="#village">村里長</a><a href="#ref">公投</a><a href="#invalid">無效票</a><a href="#decl">具結聲明</a><a href="#notes">資料說明</a>
+  <span class="ng">縣市長</span><a href="#map">縣市版圖</a><a href="#margin">勝負差距</a><a href="#flips">政黨輪替</a><span class="ng">議員</span><a href="#council">議會席次</a><a href="#split">首長vs議員</a><span class="ng">地方</span><a href="#town">鄉鎮版圖</a><a href="#cand">候選人</a><a href="#village">村里長</a><span class="ng">其他</span><a href="#ref">公投</a><a href="#invalid">無效票</a><a href="#decl">具結聲明</a><a href="#notes">資料說明</a>
 </nav>
 
 <section class="band" id="map"><div class="wrap">
@@ -236,43 +397,37 @@ tfoot td{border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);bord
   </div>
 </div></section>
 
-<section class="band" id="margin" style="background:var(--panel)"><div class="wrap">
+<section class="band" id="margin"><div class="wrap">
   <h2>勝負差距排行：雲林、花蓮不到 0.3 個百分點</h2>
-  <p class="lede">當選人與第二名的得票率差距，由小到大排列。長條顏色為當選人政黨。</p>
-  <div class="marg" id="marglist" style="margin-top:14px"></div>
+  <p class="lede">每一條是當選人與第二名的對決：兩人得票合計為一整條，中線是五五波，分界越靠近中線，選情越激烈。六都藍綠各拿 3 席。</p>
+  <div class="dnat" id="dnat"></div>
+  <div class="duelhi" id="duelhi"></div>
+  <div class="vctl" style="margin:26px 0 0"><div class="tabs" role="tablist" aria-label="篩選縣市" id="mgf"><button role="tab" data-v="all" aria-selected="true">全部 22 縣市</button><button role="tab" data-v="six" aria-selected="false">只看六都</button></div></div>
+  <div class="duels" id="marglist"></div>
 </div></section>
 
 <section class="band" id="flips"><div class="wrap">
   <h2>政黨輪替：10 個縣市換黨執政</h2>
   <p class="lede">與 2022 年選舉當選人的推薦政黨相比。民進黨淨增 5 席，國民黨淨減 3 席。</p>
-  <div class="flips" id="fliplist"></div>
-</div></section>
-
-<section class="band" id="six" style="background:var(--panel)"><div class="wrap">
-  <h2>六都 3 比 3，總得票藍綠幾乎打平</h2>
-  <div class="two" style="margin-top:12px">
-    <div>
-      <p class="kicker">六都藍綠得票率</p>
-      <div id="sixlist"></div>
-    </div>
-    <div>
-      <p class="kicker">22 縣市長選舉各政黨總得票</p>
-      <div id="vsum"></div>
-      <p class="note">由本頁 22 場縣市長選舉得票數加總計算。中央社報導民進黨此次縣市長總得票率約 48%、國民黨約 46.9%。</p>
-    </div>
-  </div>
+  <div class="netchg" id="netchg"></div>
+  <div class="flows" id="fliplist"></div>
 </div></section>
 
 <section class="band" id="council"><div class="wrap">
   <h2>議會：藍 344、綠 309，多數議會無一黨過半</h2>
   <p class="lede">全台 919 席直轄市及縣市議員。民眾黨從 14 席增至 34 席，台北市提名 6 人全上。黑線為過半門檻。</p>
-  <div class="seatbar" id="cbar" role="img" aria-label="全國議員席次"></div>
-  <div class="legend" id="clegend"></div>
-  <div class="scroll" style="margin-top:18px">
+  <div class="seatbar" id="cbar" role="img" aria-label="全國議員席次" hidden></div>
+  <div class="legend" id="clegend" hidden></div>
+  <div class="hemi-nat"><div id="chemi"></div><div class="hn-num" id="cnum"></div></div>
+  <h3 class="dband">22 個縣市議會<span>黑色短線為過半門檻</span></h3>
+  <div class="hemis" id="chemis"></div>
+  <details class="tbl"><summary>展開各縣市席次表格</summary>
+  <div class="scroll" style="margin-top:10px">
   <table class="stack" id="ctable"><thead><tr><th>議會</th><th class="num">應選</th><th class="num">國民黨</th><th class="num">民進黨</th><th class="num">民眾黨</th><th class="num">無黨籍</th><th class="num">其他／未細分</th><th>席次分布</th><th>過半</th></tr></thead><tbody></tbody></table>
   </div>
+  </details>
   <p class="note">各縣市分黨席次取自第三方開票彙整（11/28 23:56），只列出各縣市前三大政黨；其餘席次歸入「其他／未細分」，可能含民眾黨、時代力量、小黨或無黨籍。新竹縣當時僅開完 11/14 區，中央社報導國民黨最終在新竹縣單獨過半。全國合計以中選會公布為準。</p>
-  <h3 id="crate-title" style="font-size:22px;margin:40px 0 4px">各政黨推薦議員當選率</h3>
+  <h3 id="crate-title" style="font-size:clamp(20px,2vw,26px);margin:clamp(40px,5vw,64px) 0 4px;padding-top:12px;border-top:1px solid var(--ink)">各政黨推薦議員當選率</h3>
   <p class="note" id="crate-cap" style="margin-top:0"></p>
   <div id="crate-nat" style="margin:10px 0 18px"></div>
   <div class="scroll"><table class="stack" id="crate"><thead><tr><th>議會</th><th class="num">國民黨</th><th class="num">民進黨</th><th class="num">民眾黨</th><th class="num">時代力量</th><th class="num">其他政黨</th><th class="num">無黨籍（參考）</th></tr></thead><tbody></tbody></table></div>
@@ -280,22 +435,21 @@ tfoot td{border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);bord
 
 </div></section>
 
-<section class="band" id="split" style="background:var(--panel)"><div class="wrap">
+<section class="band" id="split"><div class="wrap">
   <h2>首長票 vs 議員票：藍綠的首長票都比議員票多約 1 成，議員票流向無黨籍</h2>
   <p class="lede">同一批選民同一天投兩張票。比較各政黨縣市長候選人與該黨全部議員候選人的得票，可以看出候選人個人的吸票力，以及地方派系、無黨籍在議會選舉的份量。</p>
   <div style="margin-top:18px">
     <div class="kicker">全國合計得票率</div>
     <div id="natsplit"></div>
-    <div class="legend" style="margin-top:8px"><span><i style="background:var(--K)"></i>國民黨</span><span><i style="background:var(--D)"></i>民進黨</span><span><i style="background:var(--P)"></i>民眾黨</span><span><i style="background:var(--I)"></i>無黨籍</span><span><i style="background:var(--O)"></i>其他政黨</span></div>
   </div>
   <div style="margin-top:28px">
-    <div class="tabs" id="splitparty" role="tablist" aria-label="選擇政黨">
-      <button role="tab" data-p="K" aria-selected="true">國民黨</button><button role="tab" data-p="D" aria-selected="false">民進黨</button><button role="tab" data-p="P" aria-selected="false">民眾黨</button><button role="tab" data-p="I" aria-selected="false">無黨籍</button>
+    <div class="tabs" id="splitparty" role="tablist" aria-label="強調政黨">
+      <button role="tab" data-p="A" aria-selected="true">全部政黨</button><button role="tab" data-p="K" aria-selected="false">國民黨</button><button role="tab" data-p="D" aria-selected="false">民進黨</button><button role="tab" data-p="P" aria-selected="false">民眾黨</button><button role="tab" data-p="I" aria-selected="false">無黨籍</button>
     </div>
     <div class="vctl" style="margin:12px 0 0"><span class="kicker">排序</span><div class="tabs" id="splitsort" role="tablist" aria-label="排序方式"><button role="tab" data-s="county" aria-selected="true">依縣市</button><button role="tab" data-s="gap" aria-selected="false">依差距</button></div></div>
     <p class="note" id="splitcap" style="margin:10px 0 4px"></p>
-    <div class="legend"><span><i style="border:2px solid var(--mute);border-radius:50%;background:var(--bg)"></i>議員得票率</span><span><i id="mdot" style="border-radius:50%"></i>縣市長得票率</span></div>
-    <div id="dumb" style="margin-top:8px"></div>
+    <div class="mslopes" id="dumb"></div>
+    <p class="note">每張小圖左邊是縣市長得票率、右邊是議員得票率，各縣市用同一比例尺（0–70%）。只有右邊一個點，表示該黨在此縣市沒有提名縣市長。</p>
   </div>
   <details style="margin-top:22px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">展開完整得票數對照表</summary>
   <div class="scroll"><table class="stack" id="stable"><thead><tr><th>縣市</th><th class="num">國民黨 首長</th><th class="num">國民黨 議員</th><th class="num">差額</th><th class="num">民進黨 首長</th><th class="num">民進黨 議員</th><th class="num">差額</th><th class="num">民眾黨 議員</th><th class="num">無黨籍 議員</th><th class="num">其他 議員</th></tr></thead><tbody></tbody></table></div>
@@ -324,7 +478,7 @@ tfoot td{border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);bord
   <p class="note">資料：中選會縣市長（縣表 3-1）、縣市議員（3-2）、鄉鎮市長及直轄市原住民區長（3-3）各投開票所得票數一覽表，依鄉鎮市區加總。直轄市與省轄市的區長為官派，只有 6 個直轄市原住民區選區長。投票率為縣市長選舉的投票數除以選舉人數；公投投票權人含 18、19 歲，分母不同，另列供參考。</p>
 </div></section>
 
-<section class="band" id="cand" style="background:var(--panel)"><div class="wrap">
+<section class="band" id="cand"><div class="wrap">
   <h2>候選人查詢：縣市長與議員候選人在各村里的得票</h2>
   <p class="lede">輸入姓名或依縣市、選區挑選候選人，地圖會畫出他在選區內各村里的得票。可切換「相對強弱」看哪些村里高於他的全區平均，或選一位同選區候選人並列比較。</p>
   <div class="cfind">
@@ -384,7 +538,7 @@ tfoot td{border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);bord
   <p class="note" id="vnote">資料：中選會村（里）長選舉各投開票所候選人得票數一覽表（縣表 3-5）；村里界線為開源 taiwan-atlas（內政部國土測繪中心資料）簡化版。同票者依法抽籤決定，標為「同票待抽籤」。</p>
 </div></section>
 
-<section class="band" id="ref" style="background:var(--panel)"><div class="wrap">
+<section class="band" id="ref"><div class="wrap">
   <div class="kicker">全國性公民投票第 22 案（廢除非核家園）</div>
   <h2 id="rtitle">公投第 22 案通過</h2>
   <p class="lede" id="rlede"></p>
@@ -528,14 +682,17 @@ const prevSeats={K:14,D:5,I:2,P:1};
 const order=['K','D','I','P'];
 document.getElementById('seatbar').innerHTML=order.filter(p=>seats[p]).map(p=>`<div style="flex:${seats[p]};background:${col(p)}">${PN[p]} ${seats[p]}</div>`).join('');
 document.getElementById('seatlegend').innerHTML=order.map(p=>`<span><i style="background:${col(p)}"></i>${PN[p]} ${seats[p]} 席（2022：${prevSeats[p]}）</span>`).join('');
+{const TC={K:"light-dark(#1f4fa8,#7fa3ee)",D:"light-dark(#1d7a37,#5fcf80)",P:"light-dark(#11787d,#5fd6dc)",I:"light-dark(#6f737a,#a9adb4)"};
+ const top=order.filter(p=>seats[p]).sort((a,b)=>seats[b]-seats[a]),[a,b]=top,rest=order.filter(p=>p!==a&&p!==b);
+ const dd=p=>{const d=seats[p]-prevSeats[p];return `2022 年 ${prevSeats[p]} 席，${d>0?'+'+d:d===0?'持平':d}`};
+ const side=p=>`<div class="side" style="--pc:${TC[p]||col(p)}"><b>${seats[p]}</b><span class="sp">${PN[p]}</span><span class="sd">${dd(p)}</span></div>`;
+ document.getElementById('tally').innerHTML=`<figcaption>縣市長 22 席</figcaption><div class="score">${side(a)}<i class="colon" aria-hidden="true">:</i>${side(b)}</div><p class="others">${rest.map(p=>`<span style="--pc:${TC[p]||col(p)}"><i></i>${PN[p]} ${seats[p]} 席（${dd(p)}）</span>`).join('')}</p>`;}
 
 const votes={};C.forEach(x=>x.cands.forEach(c=>votes[c.p]=(votes[c.p]||0)+c.v));
 const vt=Object.values(votes).reduce((a,b)=>a+b,0);
 const flips=C.filter(x=>x.flip);
 const tight=[...C].sort((a,b)=>(a.win.s-a.second.s)-(b.win.s-b.second.s))[0];
 document.getElementById('kpis').innerHTML=[
- [`${seats.D} 席`,`民進黨縣市長，較 2022 年 +${seats.D-prevSeats.D}`],
- [`${seats.K} 席`,`國民黨縣市長，較 2022 年 ${seats.K-prevSeats.K}`],
  [`${flips.length} 縣市`,'與 2022 年當選政黨不同'],
  [`${fmt(tight.win.v-tight.second.v)} 票`,`最小差距：${tight.name}`],
  ['65.04%','全國平均投票率（台北 72.14% 最高）']
@@ -576,14 +733,35 @@ show(C.findIndex(x=>x.name==='臺中市'));
 // 差距排行
 const byM=[...C].sort((a,b)=>(a.win.s-a.second.s)-(b.win.s-b.second.s));
 const maxM=Math.max(...byM.map(x=>x.win.s-x.second.s));
-document.getElementById('marglist').innerHTML=byM.map(x=>{const m=x.win.s-x.second.s;return `<div class="row"><span>${x.short}</span><div class="track" style="background:none"><div style="width:${Math.max(m/maxM*100,.8)}%;background:${col(x.win.p)}"></div></div><span class="num">${pct(m)}<small style="color:var(--mute)">・${fmt(x.win.v-x.second.v)} 票</small></span></div>`}).join('');
+{const TC={K:"light-dark(#1f4fa8,#7fa3ee)",D:"light-dark(#1d7a37,#5fcf80)",P:"light-dark(#11787d,#5fd6dc)",I:"light-dark(#6f737a,#a9adb4)"},tc=p=>TC[p]||col(p);
+ const band=m=>m<3?0:m<10?1:2,BN=['激戰：差距 3 個百分點以內','拉鋸：差距 3–10 個百分點','穩勝：差距 10 個百分點以上'];
+ const duel=x=>{const m=x.win.s-x.second.s,t=x.win.v+x.second.v,w=x.win.v/t*100;
+  return `<div class="duel"><div class="dh"><b>${x.short}${x.six?'<span class="d6">六都</span>':''}</b><span class="dg"><b>${fmt(x.win.v-x.second.v)}</b> 票・${pct(m)}</span></div>
+  <div class="dbar" role="img" aria-label="${x.name}：${x.win.n} ${pct(x.win.s)}，${x.second.n} ${pct(x.second.s)}"><span class="dw" style="width:${w}%;background:${col(x.win.p)}"><em>${x.win.n} ${pct(x.win.s)}</em></span><span class="dl" style="background:color-mix(in srgb,${col(x.second.p)} 52%,var(--bg))"><em>${x.second.n} ${pct(x.second.s)}</em></span><i class="dmid"></i></div></div>`};
+ const drawDuels=f=>{const L=byM.filter(x=>f==='all'||x.six);let html='',cur=-1;L.forEach(x=>{const b=band(x.win.s-x.second.s);if(b!==cur){if(cur>=0)html+='</div>';html+=`<h3 class="dband">${BN[b]}<span>${L.filter(y=>band(y.win.s-y.second.s)===b).length} 縣市</span></h3><div class="dgrid">`;cur=b}html+=duel(x)});
+  if(f==='six'){const ks=L.filter(x=>x.win.p==='K').length,ds=L.filter(x=>x.win.p==='D').length;html=`<p class="note" style="margin:10px 0 0">六都：國民黨 ${ks} 席（${L.filter(x=>x.win.p==='K').map(x=>x.short).join('、')}），民進黨 ${ds} 席（${L.filter(x=>x.win.p==='D').map(x=>x.short).join('、')}）。</p>`+html}
+  document.getElementById('marglist').innerHTML=html+'</div>'};
+ drawDuels('all');
+ document.getElementById('mgf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#mgf button').forEach(x=>x.setAttribute('aria-selected',x===b));drawDuels(b.dataset.v);if(window.track)track('map_filter',{section:'margin',control:'mgf',value:b.dataset.v})});
+ {const tv=votes.D+votes.K,wd=votes.D/tv*100,oth=['I','P','O'].filter(p=>votes[p]);
+  document.getElementById('dnat').innerHTML=`<div class="dh"><b>22 縣市長選舉總得票</b><span class="dg"><b>${fmt(votes.D-votes.K)}</b> 票・${pct((votes.D-votes.K)/vt*100)}</span></div>
+  <div class="dbar dbig" role="img" aria-label="民進黨 ${pct(votes.D/vt*100)}，國民黨 ${pct(votes.K/vt*100)}"><span class="dw" style="width:${wd}%;background:${col('D')}"><em>民進黨 ${pct(votes.D/vt*100)}・${fmt(votes.D)} 票</em></span><span class="dl" style="background:${col('K')}"><em style="color:#fff">國民黨 ${pct(votes.K/vt*100)}・${fmt(votes.K)} 票</em></span><i class="dmid"></i></div>
+  <p class="note" style="margin-top:6px">由本頁 22 場縣市長選舉得票加總；其餘 ${oth.map(p=>`${PN[p]} ${pct(votes[p]/vt*100)}`).join('、')}。中央社報導民進黨約 48%、國民黨約 46.9%，與本頁加總一致。</p>`}
+ document.getElementById('duelhi').innerHTML=byM.slice(0,2).map(x=>`<div class="hi" style="--wc:${tc(x.win.p)};--lc:${tc(x.second.p)}"><div class="hn">${x.name}</div><div class="hv"><b>${fmt(x.win.v-x.second.v)}</b><span>票之差</span></div>
+  <div class="hp"><span style="color:var(--wc)"><b>${x.win.n}</b> ${fmt(x.win.v)}</span><span class="hvs">vs</span><span style="color:var(--lc)"><b>${x.second.n}</b> ${fmt(x.second.v)}</span></div></div>`).join('');}
 
 // 政黨輪替
-document.getElementById('fliplist').innerHTML=flips.map(x=>`<div class="fcard"><b>${x.name}</b><div class="arrow"><span class="chip" style="background:${col(x.prev)}">${PN[x.prev]}</span>→<span class="chip" style="background:${col(x.win.p)}">${PN[x.win.p]}</span></div><div class="note" style="margin-top:4px">${x.win.n} ${pct(x.win.s)}，勝 ${x.second.n} ${fmt(x.win.v-x.second.v)} 票</div></div>`).join('');
+{const TC={K:"light-dark(#1f4fa8,#7fa3ee)",D:"light-dark(#1d7a37,#5fcf80)",P:"light-dark(#11787d,#5fd6dc)",I:"light-dark(#6f737a,#a9adb4)"},tc=p=>TC[p]||col(p);
+ const net=['D','K','I','P'].map(p=>({p,d:seats[p]-prevSeats[p]})).filter(x=>x.d).sort((a,b)=>(b.d>0)-(a.d>0)||Math.abs(b.d)-Math.abs(a.d));
+ document.getElementById('netchg').innerHTML=net.map(x=>`<div style="--pc:${tc(x.p)}"><b>${x.d>0?'+':'−'}${Math.abs(x.d)}</b><span>${PN[x.p]}</span></div>`).join('');
+ const G=new Map();flips.forEach(x=>{const k=x.prev+'>'+x.win.p;if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+ const mx=Math.max(...[...G.values()].map(v=>v.length));
+ document.getElementById('fliplist').innerHTML=[...G].sort((a,b)=>b[1].length-a[1].length).map(([k,xs])=>{const [f,t]=k.split('>');
+  return `<div class="flow"><div class="fh"><span class="chip" style="background:${col(f)}">${PN[f]}</span><span class="fa">→</span><span class="chip" style="background:${col(t)}">${PN[t]}</span><b>${xs.length}</b></div>
+  <div class="fbar" style="width:${xs.length/mx*100}%;background:linear-gradient(90deg,${col(f)},${col(t)})"></div>
+  <ul class="fl">${xs.map(x=>`<li><b>${x.name}</b><span>${x.win.n} ${pct(x.win.s)}，勝 ${fmt(x.win.v-x.second.v)} 票</span></li>`).join('')}</ul></div>`}).join('');}
 
 // 六都
-document.getElementById('sixlist').innerHTML=C.filter(x=>x.six).map(x=>{const k=x.cands.find(c=>c.p==='K'),d=x.cands.find(c=>c.p==='D');return `<div class="row" style="grid-template-columns:minmax(0,3.5em) minmax(0,1fr)"><span>${x.short}</span><div><div class="stackbar"><div style="width:${k.s}%;background:var(--K)"></div><div style="width:${100-k.s-d.s}%;background:var(--I)"></div><div style="width:${d.s}%;background:var(--D)"></div><span class="half"></span></div><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute)"><span>${k.n} ${pct(k.s,1)}</span><span>${d.n} ${pct(d.s,1)}</span></div></div></div>`}).join('');
-document.getElementById('vsum').innerHTML=['D','K','I','P','O'].map(p=>`<div class="row"><span>${PN[p]}</span><div class="track"><div style="width:${votes[p]/vt*100}%;background:${col(p)}"></div></div><span class="num">${pct(votes[p]/vt*100,1)}<br><small style="color:var(--mute)">${fmt(votes[p])}</small></span></div>`).join('');
 
 // 議會（名稱, 應選, 國, 民, 眾, 無；null=未列）
 const CO=[['臺北市',61,28,23,6,null],['新北市',68,30,31,null,4],['桃園市',65,30,24,null,9],['臺中市',65,28,29,null,5],['臺南市',57,15,26,null,14],['高雄市',65,26,33,null,6],
@@ -599,43 +777,81 @@ const CN=[['K',344],['D',309],['P',34],['O',12],['I',220]];
 const CNN={K:'國民黨',D:'民進黨',P:'民眾黨',O:'時力及其他',I:'無黨籍'};
 document.getElementById('cbar').innerHTML=CN.map(([p,v])=>`<div style="flex:${v};background:${col(p)}">${v>30?v:''}</div>`).join('');
 document.getElementById('clegend').innerHTML=CN.map(([p,v])=>`<span><i style="background:${col(p)}"></i>${CNN[p]} ${v}</span>`).join('');
+{const ORD=['K','P','O','I','D'];
+ // 半圓議席圖：座位依半徑分配到各排，再依角度由左到右排列上色
+ const hemi=(parts,n,W,maj)=>{const k=Math.max(1,Math.round(Math.sqrt(n/2.4))),f0=n<20?.38:.42,rows=[];
+  for(let i=0;i<k;i++)rows.push(k===1?1:f0+(1-f0)*i/(k-1));const sr=rows.reduce((a,b)=>a+b,0);let cnt=rows.map(r=>Math.max(1,Math.round(n*r/sr)));
+  let diff=n-cnt.reduce((a,b)=>a+b,0);for(let i=k-1;diff!==0;i=(i-1+k)%k){cnt[i]+=Math.sign(diff);diff-=Math.sign(diff)}
+  // 單位半徑下的點半徑：不超過排距與同排間距的一半
+  let d=k>1?(1-f0)/(k-1)*.45:.3;rows.forEach((r,i)=>{if(cnt[i]>1)d=Math.min(d,Math.PI*r/(cnt[i]-1)*.45)});
+  const R=(W/2-2)/(1+d),D=d*R,cx=W/2,cy=R+D+2,seats=[];
+  rows.forEach((r,i)=>{const c=cnt[i];for(let j=0;j<c;j++){const a=c===1?Math.PI/2:Math.PI*(1-j/(c-1));seats.push({a,x:cx+r*R*Math.cos(a),y:cy-r*R*Math.sin(a)})}});
+  seats.sort((p,q)=>q.a-p.a);
+  let html='',s=0;parts.forEach(([p,v])=>{for(let j=0;j<v;j++,s++){const t=seats[s];if(t)html+=`<circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="${D.toFixed(2)}" fill="${col(p)}"/>`}});
+  const mk=maj?`<line x1="${cx}" y1="0" x2="${cx}" y2="${(cy-f0*R+D).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5"/>`:'';
+  return `<svg viewBox="0 0 ${W} ${(cy+D+2).toFixed(1)}" role="img" aria-label="${parts.map(([p,v])=>CNN[p]+' '+v).join('，')}">${html}${mk}</svg>`};
+ const NP=ORD.map(p=>[p,(CN.find(x=>x[0]===p)||[0,0])[1]]);
+ document.getElementById('chemi').innerHTML=hemi(NP,919,560,false);
+ const TCX={K:'light-dark(#1f4fa8,#7fa3ee)',D:'light-dark(#1d7a37,#5fcf80)',P:'light-dark(#11787d,#5fd6dc)',I:'light-dark(#6f737a,#a9adb4)',O:'light-dark(#7d579a,#c3a3dc)'};
+ document.getElementById('cnum').innerHTML=[...CN].sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<div style="--pc:${TCX[p]}"><b>${v}</b><span><i></i>${CNN[p]}</span></div>`).join('')+'<p class="note" style="margin:6px 0 0">全台 919 席；「時力及其他」含時代力量 5 席與其他小黨 7 席。</p>';
+ const SN={K:'國',D:'民',P:'眾',I:'無',O:'其他'};
+ document.getElementById('chemis').innerHTML=CO.map(([n,t,k,d,p,i])=>{const o=t-k-d-(p||0)-(i||0),M={K:k,D:d,P:p||0,O:o,I:i||0};
+  const maj=k*2>t?'K':d*2>t?'D':null,parts=ORD.map(q=>[q,M[q]]).filter(x=>x[1]);
+  return `<div class="hm"><div class="hmh"><b>${n}</b><span>${t} 席</span></div>${hemi(parts,t,200,true)}
+  <div class="hml">${parts.map(([q,v])=>`<span style="--pc:${col(q)}"><i></i>${SN[q]} ${v}</span>`).join('')}</div>
+  <div class="hmm">${maj?`<span class="chip" style="background:${col(maj)}">${PN[maj]}過半</span>`:'<span>無一黨過半</span>'}</div></div>`}).join('');}
 // 首長 vs 議員
 const S=[{"n":"臺北市","m":{"K":781312,"D":664586,"P":0,"I":1035,"O":7475,"v":1454408},"c":{"K":581662,"D":553878,"P":131722,"I":67376,"O":102627,"v":1437265},"co":[["社會民主黨",51397],["新黨",23343]]},{"n":"新北市","m":{"K":1120555,"D":1055630,"P":0,"I":11833,"O":0,"v":2188018},"c":{"K":893233,"D":960218,"P":174208,"I":115619,"O":20060,"v":2163338},"co":[["小民參政歐巴桑聯盟",9012],["親民黨",4878]]},{"n":"桃園市","m":{"K":647498,"D":515453,"P":0,"I":0,"O":0,"v":1162951},"c":{"K":454231,"D":426138,"P":36819,"I":227049,"O":7852,"v":1152089},"co":[["小民參政歐巴桑聯盟",4557],["親民黨",2993]]},{"n":"臺中市","m":{"K":741231,"D":776310,"P":0,"I":0,"O":14113,"v":1531654},"c":{"K":604423,"D":640723,"P":76141,"I":171751,"O":19795,"v":1512833},"co":[["時代力量",9955],["親民黨",5144]]},{"n":"臺南市","m":{"K":444098,"D":521419,"P":0,"I":22664,"O":5260,"v":993441},"c":{"K":264602,"D":457374,"P":25093,"I":223019,"O":17188,"v":987276},"co":[["台聯黨",11010],["台灣基進",6178]]},{"n":"高雄市","m":{"K":670728,"D":774882,"P":0,"I":12016,"O":7245,"v":1464871},"c":{"K":582049,"D":710039,"P":11425,"I":146773,"O":5313,"v":1455599},"co":[["小民參政歐巴桑聯盟",3861],["勞動黨",910]]},{"n":"基隆市","m":{"K":99915,"D":92790,"P":0,"I":2200,"O":0,"v":194905},"c":{"K":68492,"D":65782,"P":10814,"I":41990,"O":6205,"v":193283},"co":[["親民黨",5719],["台灣基進",254]]},{"n":"新竹市","m":{"K":0,"D":89261,"P":0,"I":135581,"O":0,"v":224842},"c":{"K":66684,"D":67350,"P":28735,"I":46445,"O":13181,"v":222395},"co":[["時代力量",13181]]},{"n":"新竹縣","m":{"K":122785,"D":174384,"P":0,"I":6888,"O":0,"v":304057},"c":{"K":130711,"D":60558,"P":29243,"I":58632,"O":20567,"v":299711},"co":[["勞動黨",11178],["時代力量",9389]]},{"n":"苗栗縣","m":{"K":176917,"D":107461,"P":0,"I":0,"O":0,"v":284378},"c":{"K":75948,"D":62336,"P":10600,"I":130885,"O":2600,"v":282369},"co":[["時代力量",2600]]},{"n":"彰化縣","m":{"K":265486,"D":300929,"P":0,"I":84418,"O":0,"v":650833},"c":{"K":264559,"D":213443,"P":33409,"I":139964,"O":0,"v":651375},"co":[]},{"n":"南投縣","m":{"K":169905,"D":101958,"P":0,"I":0,"O":0,"v":271863},"c":{"K":84201,"D":58295,"P":2314,"I":121495,"O":4019,"v":270324},"co":[["勞動黨",4019]]},{"n":"雲林縣","m":{"K":178184,"D":178357,"P":0,"I":5932,"O":0,"v":362473},"c":{"K":55723,"D":102411,"P":15632,"I":183161,"O":4360,"v":361287},"co":[["時代力量",4360]]},{"n":"嘉義市","m":{"K":0,"D":69815,"P":55364,"I":5855,"O":0,"v":131034},"c":{"K":39028,"D":41621,"P":2998,"I":44123,"O":3006,"v":130776},"co":[["小民參政歐巴桑聯盟",2476],["台聯黨",530]]},{"n":"嘉義縣","m":{"K":0,"D":149040,"P":0,"I":117743,"O":0,"v":266783},"c":{"K":48760,"D":144512,"P":1497,"I":72240,"O":0,"v":267009},"co":[]},{"n":"屏東縣","m":{"K":169953,"D":271019,"P":0,"I":0,"O":0,"v":440972},"c":{"K":130577,"D":139813,"P":3084,"I":167583,"O":0,"v":441057},"co":[]},{"n":"宜蘭縣","m":{"K":108735,"D":131828,"P":0,"I":4725,"O":0,"v":245288},"c":{"K":76082,"D":95760,"P":3515,"I":62073,"O":4882,"v":242312},"co":[["親民黨",2277],["時代力量",1291]]},{"n":"花蓮縣","m":{"K":63013,"D":0,"P":0,"I":103669,"O":620,"v":167302},"c":{"K":75236,"D":24162,"P":3959,"I":59903,"O":919,"v":164179},"co":[["台灣基進",919]]},{"n":"臺東縣","m":{"K":68845,"D":40832,"P":0,"I":2536,"O":0,"v":112213},"c":{"K":66440,"D":11090,"P":0,"I":33222,"O":0,"v":110752},"co":[]},{"n":"澎湖縣","m":{"K":21832,"D":16198,"P":0,"I":12868,"O":790,"v":51688},"c":{"K":5524,"D":7510,"P":1148,"I":37223,"O":0,"v":51405},"co":[]},{"n":"金門縣","m":{"K":28750,"D":0,"P":0,"I":16527,"O":0,"v":45277},"c":{"K":9155,"D":2082,"P":2905,"I":31212,"O":314,"v":45668},"co":[["新黨",314]]},{"n":"連江縣","m":{"K":4494,"D":0,"P":0,"I":3211,"O":0,"v":7705},"c":{"K":4136,"D":0,"P":0,"I":3559,"O":96,"v":7791},"co":[["更生黨",96]]}];
 const SH=Object.fromEntries(C.map(x=>[x.name,x.short]));
 const sh=(r,k,p)=>r[k][p]/r[k].v*100;
 const NT={m:{v:0},c:{v:0}};S.forEach(r=>['m','c'].forEach(k=>{for(const p in r[k])NT[k][p]=(NT[k][p]||0)+r[k][p]}));
 const SP=['K','D','P','I','O'];
-document.getElementById('natsplit').innerHTML=[['m','縣市長'],['c','議員']].map(([k,l])=>`<div class="nrow"><span>${l}</span><div class="stackbar">${SP.map(p=>{const s=NT[k][p]/NT[k].v*100;return s>0?`<div style="width:${s}%;background:${col(p)}" title="${PN[p]} ${pct(s,1)}">${s>=6?pct(s,1):''}</div>`:''}).join('')}</div></div>`).join('');
+{const TCS={K:'light-dark(#1f4fa8,#7fa3ee)',D:'light-dark(#1d7a37,#5fcf80)',P:'light-dark(#11787d,#5fd6dc)',I:'light-dark(#6f737a,#a9adb4)',O:'light-dark(#7d579a,#c3a3dc)'};
+ const drawSlope=()=>{const host=document.getElementById('natsplit'),W=Math.round(Math.min(720,Math.max(320,host.clientWidth||640))),sm=W<520,H=sm?300:340,x1=Math.round(W*(sm?.36:.27)),x2=Math.round(W*(sm?.64:.73)),T=34,B=H-16,mx=Math.max(...SP.map(p=>Math.max(NT.m[p]/NT.m.v,NT.c[p]/NT.c.v)))*100,Y=v=>B-(v/mx)*(B-T);
+ const pts=SP.map(p=>({p,a:NT.m[p]/NT.m.v*100,b:NT.c[p]/NT.c.v*100}));
+ const spread=(arr,key)=>{const s=[...arr].sort((u,v)=>Y(u[key])-Y(v[key]));let last=-1e9;s.forEach(o=>{let y=Y(o[key]);if(y-last<17)y=last+17;o[key+'y']=y;last=y});let lim=H-8;for(let i=s.length-1;i>=0;i--){if(s[i][key+'y']>lim)s[i][key+'y']=lim;lim=s[i][key+'y']-17}};
+ spread(pts,'a');spread(pts,'b');
+ const g=pts.map(o=>{const d=o.b-o.a,c=TCS[o.p];return `<line x1="${x1}" y1="${Y(o.a).toFixed(1)}" x2="${x2}" y2="${Y(o.b).toFixed(1)}" stroke="${col(o.p)}" stroke-width="${o.a>10||o.b>10?4:2.5}" stroke-linecap="round"/>
+  <circle cx="${x1}" cy="${Y(o.a).toFixed(1)}" r="5" fill="${col(o.p)}"/><circle cx="${x2}" cy="${Y(o.b).toFixed(1)}" r="5" fill="${col(o.p)}"/>
+  <text x="${x1-12}" y="${o.ay.toFixed(1)}" text-anchor="end" dominant-baseline="central" fill="${c}"><tspan font-weight="900">${PN[o.p]}</tspan> <tspan class="sv">${pct(o.a,1)}</tspan></text>
+  <text x="${x2+12}" y="${o.by.toFixed(1)}" dominant-baseline="central" fill="${c}"><tspan class="sv">${pct(o.b,1)}</tspan> <tspan fill="var(--mute)" font-size="12">${d>0?'+':'−'}${Math.abs(d).toFixed(1)} 點</tspan></text>`}).join('');
+ document.getElementById('natsplit').innerHTML=`<svg class="slope" viewBox="0 0 ${W} ${H}" role="img" aria-label="全國合計得票率：縣市長與議員比較">
+  <line x1="${x1}" y1="${T-12}" x2="${x1}" y2="${B}" stroke="var(--line)"/><line x1="${x2}" y1="${T-12}" x2="${x2}" y2="${B}" stroke="var(--line)"/>
+  <text x="${x1}" y="12" text-anchor="middle" class="sh">縣市長</text><text x="${x2}" y="12" text-anchor="middle" class="sh">議員</text>${g}</svg>`;host.querySelector('svg').classList.toggle('sm',sm)};
+ drawSlope();let RT=0;addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout(drawSlope,150)});}
 const CAP={
  K:`國民黨縣市長候選人合計 ${fmt(NT.m.K)} 票，比該黨議員候選人多 ${fmt(NT.m.K-NT.c.K)} 票。`,
  D:`民進黨縣市長候選人合計 ${fmt(NT.m.D)} 票，比該黨議員候選人多 ${fmt(NT.m.D-NT.c.D)} 票。`,
  P:`民眾黨只在嘉義市提名縣市長，但議員候選人全國拿下 ${fmt(NT.c.P)} 票（${pct(NT.c.P/NT.c.v*100,1)}）。`,
  I:`無黨籍議員候選人全國拿下 ${fmt(NT.c.I)} 票（${pct(NT.c.I/NT.c.v*100,1)}），是首長選舉的 ${(NT.c.I/NT.m.I).toFixed(1)} 倍。`};
-let SP_P='K',SP_S='county';
+let SP_P='A',SP_S='county';
 const SP_MX=Math.ceil(Math.max(...S.flatMap(r=>['K','D','P','I'].flatMap(q=>[r.m[q]>0?sh(r,'m',q):0,sh(r,'c',q)])))/10)*10;
+const TCM={K:'light-dark(#1f4fa8,#7fa3ee)',D:'light-dark(#1d7a37,#5fcf80)',P:'light-dark(#11787d,#5fd6dc)',I:'light-dark(#6f737a,#a9adb4)',O:'light-dark(#7d579a,#c3a3dc)'};
 function drawSplit(p){
   SP_P=p;document.querySelectorAll('#splitparty button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));
-  document.getElementById('mdot').style.background=col(p);
-  const rows=S.map(r=>({n:SH[r.n]||r.n,m:r.m[p]>0?sh(r,'m',p):null,c:sh(r,'c',p),dv:r.m[p]-r.c[p]}));
-  const has=rows.filter(x=>x.m!=null).sort((a,b)=>(b.m-b.c)-(a.m-a.c));
-  const no=rows.filter(x=>x.m==null&&x.c>0).sort((a,b)=>b.c-a.c);
-  const mx=SP_MX;
-  const X=v=>v/mx*100;
-  const ticks=[0,25,50,75].filter(t=>t<=mx).map(t=>`<span class="tick" style="left:${X(t)}%"></span>`).join('');
-  const big=has[0],low=has.filter(x=>x.m<x.c);
-  let cap=CAP[p];
-  if(big&&p!=='P')cap+=` 落差最大的是${big.n}（首長 ${pct(big.m,1)}、議員 ${pct(big.c,1)}）`+(low.length&&p!=='I'?`；首長得票率反而低於議員的有${low.map(x=>x.n).join('、')}。`:'。');
+  document.getElementById('splitsort').closest('.vctl').hidden=p==='A';
+  let cap='';
+  if(p!=='A'){const rows=S.map(r=>({n:SH[r.n]||r.n,m:r.m[p]>0?sh(r,'m',p):null,c:sh(r,'c',p)}));const has=rows.filter(x=>x.m!=null).sort((a,b)=>(b.m-b.c)-(a.m-a.c));const big=has[0],low=has.filter(x=>x.m<x.c);
+    cap=CAP[p];if(big&&p!=='P')cap+=` 落差最大的是${big.n}（首長 ${pct(big.m,1)}、議員 ${pct(big.c,1)}）`+(low.length&&p!=='I'?`；首長得票率反而低於議員的有${low.map(x=>x.n).join('、')}。`:'。');}
+  else cap='藍綠的線多半往下、無黨籍的線多半往上：同一批選民在議員選舉中，更常投給無黨籍與小黨候選人。點選政黨可單獨強調。';
   document.getElementById('splitcap').textContent=cap;
-  const list=SP_S==='county'?rows:[...has,...no];
-  document.getElementById('dumb').innerHTML=list.map(x=>{
-    if(x.m==null&&!(x.c>0))return `<div class="drow"><span>${x.n}</span><div class="dtrack"><span class="axis"></span>${ticks}</div><span class="num"><small style="color:var(--mute)">未提名</small></span></div>`;
-    const a=x.m==null?x.c:Math.min(x.m,x.c),b=x.m==null?x.c:Math.max(x.m,x.c),d=x.m==null?null:x.m-x.c;
-    return `<div class="drow"><span>${x.n}</span><div class="dtrack"><span class="axis"></span>${ticks}<span class="seg" style="left:${X(a)}%;width:${X(b)-X(a)}%;background:${col(p)}"></span><span class="dot ring" style="left:${X(x.c)}%"></span>${x.m!=null?`<span class="dot" style="left:${X(x.m)}%;background:${col(p)}"></span>`:''}</div><span class="num">${x.m==null?`<small style="color:var(--mute)">未提名首長</small><br>議員 ${pct(x.c,1)}`:`${pct(x.m,1)}｜${pct(x.c,1)}<br><small class="${d>=0?'up':'down'}">${d>=0?'+':''}${d.toFixed(1)} 點・${x.dv>=0?'+':''}${fmt(x.dv)} 票</small>`}</span></div>`}).join('')
-    +`<div class="note">刻度：0、25、50、75%（各政黨同一比例尺；右側為 首長｜議員 得票率與差距）</div>`;
+  const W=210,H=150,x1=58,x2=152,T=10,B=H-8,MX=70,Y=v=>B-Math.min(v,MX)/MX*(B-T);
+  const PL=['K','D','P','I','O'];
+  const gap=r=>p!=='A'&&r.m[p]>0?sh(r,'m',p)-sh(r,'c',p):-1e9;
+  const list=SP_S==='gap'&&p!=='A'?[...S].sort((a,b)=>gap(b)-gap(a)):S;
+  document.getElementById('dumb').innerHTML=list.map(r=>{
+    const pts=PL.map(q=>({q,a:r.m[q]>0?sh(r,'m',q):null,b:sh(r,'c',q)})).filter(o=>(o.a!=null&&o.a>=1)||o.b>=1);
+    const spread=key=>{const s=pts.filter(o=>o[key]!=null).sort((u,v)=>Y(u[key])-Y(v[key]));let last=-1e9;s.forEach(o=>{let y=Y(o[key]);if(y-last<12)y=last+12;o[key+'y']=y;last=y});let lim=H-3;for(let i=s.length-1;i>=0;i--){if(s[i][key+'y']>lim)s[i][key+'y']=lim;lim=s[i][key+'y']-12}};
+    spread('a');spread('b');
+    const g=[...pts].sort((u,v)=>(u.q===p)-(v.q===p)).map(o=>{const on=p==='A'||p===o.q,op=on?1:.15,c=col(o.q),tc=TCM[o.q],sw=on&&p!=='A'?3.2:2.2;
+      return `<g opacity="${op}">${o.a!=null?`<line x1="${x1}" y1="${Y(o.a).toFixed(1)}" x2="${x2}" y2="${Y(o.b).toFixed(1)}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="${x1}" cy="${Y(o.a).toFixed(1)}" r="3" fill="${c}"/><text x="${x1-6}" y="${o.ay.toFixed(1)}" text-anchor="end" dominant-baseline="central" fill="${tc}">${o.a.toFixed(1)}</text>`:''}
+      <circle cx="${x2}" cy="${Y(o.b).toFixed(1)}" r="3" fill="${c}"/><text x="${x2+6}" y="${o.by.toFixed(1)}" dominant-baseline="central" fill="${tc}">${o.b.toFixed(1)}</text></g>`}).join('');
+    return `<div class="ms"><div class="msh">${r.n}</div><svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="${r.n} 縣市長與議員得票率">
+      <line x1="${x1}" y1="${T}" x2="${x1}" y2="${B}" stroke="var(--line)"/><line x1="${x2}" y1="${T}" x2="${x2}" y2="${B}" stroke="var(--line)"/>${g}<text x="${x1}" y="${H+12}" text-anchor="middle" class="ax">縣市長</text><text x="${x2}" y="${H+12}" text-anchor="middle" class="ax">議員</text></svg></div>`}).join('');
 }
 document.querySelector('#splitparty').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawSplit(b.dataset.p)});
 document.querySelector('#splitparty').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...e.currentTarget.querySelectorAll('button')];let i=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');i=(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length;bs[i].focus();drawSplit(bs[i].dataset.p)});
-drawSplit('K');
+drawSplit('A');
 document.getElementById('splitsort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SP_S=b.dataset.s;document.querySelectorAll('#splitsort button').forEach(x=>x.setAttribute('aria-selected',x===b));drawSplit(SP_P)});
 const dc=(m,c)=>m?`<td class="num">${fmt(m)}</td><td class="num">${fmt(c)}</td><td class="num ${m-c>=0?'up':'down'}">${m-c>=0?'+':''}${fmt(m-c)}</td>`:`<td class="num" style="color:var(--mute)">—</td><td class="num">${fmt(c)}</td><td class="num"></td>`;
 document.querySelector('#stable tbody').innerHTML=S.map(r=>`<tr><td>${r.n}</td>${dc(r.m.K,r.c.K)}${dc(r.m.D,r.c.D)}<td class="num">${fmt(r.c.P)}</td><td class="num">${fmt(r.c.I)}</td><td class="num">${fmt(r.c.O)}</td></tr>`).join('')
@@ -913,7 +1129,7 @@ function renderV(){
   svg._onzoom(1);
   const cnt={};sub.forEach(f=>{if(!f.o[key][5])return;const p=vlead(f.o[key]).p;cnt[p]=(cnt[p]||0)+1});
   const order=['K','D','P','I','O'].filter(p=>cnt[p]),tot=order.reduce((a,p)=>a+cnt[p],0);
-  stats.innerHTML=`<div class="kicker">${esc(cur)}・${tot} 個村里圖塊・${layer==='m'?'縣市長':'議員'}得票最高政黨</div><div class="vbar">${order.map(p=>`<div style="width:${cnt[p]/tot*100}%;background:${PCOL[p]}"></div>`).join('')}</div><div class="vleg">${order.map(p=>`<i style="background:${PCOL[p]}"></i><span>${PN[p]} ${cnt[p]}</span>`).join('')}</div>`
+  stats.innerHTML=`<div class="kicker">${esc(cur)}・${tot} 個村里圖塊・${layer==='m'?'縣市長':'議員'}得票最高政黨</div><div class="vbar">${order.map(p=>`<div style="width:${cnt[p]/tot*100}%;background:${PCOL[p]}"></div>`).join('')}</div><div class="vleg">${order.map(p=>`<i style="background:${PCOL[p]}"></i><span>${PN[p]}</span><span class="num">${cnt[p]}</span>`).join('')}</div>`
     +`<div class="note">顏色深淺：領先政黨得票率 &lt;45%、45–55%、55–65%、65% 以上。村里得票由投開票所加總；數個村里共用投開票所、或村里界線調整者合併為同一圖塊。</div>`;
 }
 function showV(k){
@@ -984,7 +1200,7 @@ const tot=NM.map((_,i)=>CR.reduce((a,r)=>[a[0]+r[i+1][0],a[1]+r[i+1][1]],[0,0]))
 const rt=([a,b])=>a?b/a*100:0;
 document.getElementById('crate-title').textContent=`各政黨推薦議員當選率：民進黨 ${rt(tot[1]).toFixed(1)}%、國民黨 ${rt(tot[0]).toFixed(1)}%、民眾黨 ${rt(tot[2]).toFixed(1)}%`;
 document.getElementById('crate-cap').textContent=`民進黨推薦 ${tot[1][0]} 人當選 ${tot[1][1]} 人，當選率最高；國民黨推薦 ${tot[0][0]} 人當選 ${tot[0][1]} 人。民眾黨推薦 ${tot[2][0]} 人、當選 ${tot[2][1]} 人，約一半上榜。`;
-document.getElementById('crate-nat').innerHTML=tot.map((t,i)=>`<div class="row"><span>${NM[i]}${i===5?'<small style="color:var(--mute)">（參考）</small>':''}</span><div class="track"><div style="width:${rt(t)}%;background:${CL[i]}"></div></div><span class="num">${rt(t).toFixed(1)}%<br><small style="color:var(--mute)">${t[1]}／${t[0]}</small></span></div>`).join('');
+document.getElementById('crate-nat').innerHTML='<div class="crn">'+tot.map((t,i)=>`<div style="--pc:${CL[i]}"><b>${rt(t).toFixed(1)}<small>%</small></b><span>${NM[i]}${i===5?'（參考）':''}</span><em>${t[1]}／${t[0]} 當選</em><div class="track" style="height:5px"><div style="width:${rt(t)}%;background:${CL[i]}"></div></div></div>`).join('')+'</div>';
 const cell=(t,i)=>t[0]?`<td class="num"><b>${t[1]}</b>／${t[0]}<br><small style="color:${t[1]===t[0]?'var(--D)':'var(--mute)'}">${rt(t).toFixed(0)}%</small><div class="track" style="height:4px;margin-top:3px"><div style="width:${rt(t)}%;background:${CL[i]}"></div></div></td>`:'<td class="num" style="color:var(--mute)">—</td>';
 document.querySelector('#crate tbody').innerHTML=CR.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((t,i)=>cell(t,i)).join('')}</tr>`).join('')+`<tr style="font-weight:700"><td>全國</td>${tot.map((t,i)=>cell(t,i)).join('')}</tr>`;
 }
@@ -996,13 +1212,13 @@ const links=[...nav.querySelectorAll('a[href^="#"]')];
 const secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
 let last=null,tick=false;const seenSec=new Set();
 function upd(){tick=false;
-  const off=nav.getBoundingClientRect().bottom+24;let cur=null;
+  const nr=nav.getBoundingClientRect(),off=(nr.height>window.innerHeight*.6?90:nr.bottom)+24;let cur=null;
   for(const s of secs){if(s.getBoundingClientRect().top<=off)cur=s}
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
   if(cur===last)return;last=cur;
   if(cur&&!seenSec.has(cur.id)){seenSec.add(cur.id);const lk=links.find(a=>a.getAttribute('href')==='#'+cur.id);window.track&&track('section_view',{section_id:cur.id,section_name:lk?lk.textContent:cur.id})}
   links.forEach(a=>{const on=cur&&a.getAttribute('href')==='#'+cur.id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','true');
-    const l=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;nav.scrollTo({left:Math.max(0,l),behavior:'smooth'})}else a.removeAttribute('aria-current')});
+    if(nav.scrollWidth>nav.clientWidth+2){const l=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;nav.scrollTo({left:Math.max(0,l),behavior:'smooth'})}}else a.removeAttribute('aria-current')});
 }
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
 addEventListener('resize',upd);upd();
@@ -1327,6 +1543,13 @@ Promise.all([fetch('cand/index.json').then(r=>r.json()),fetch('decl.json').then(
   drawCmp();drawList();
 }).catch(()=>{$('dkpis').innerHTML='<p class="note">資料載入失敗。</p>'});
 }
+</script>
+<script>
+{const nav=document.querySelector('nav.scroll');let g='',k=0;const tot={};
+ [...nav.children].forEach(el=>{if(el.classList.contains('ng')){g=el.textContent;return}if(el.tagName!=='A'||!g)return;tot[g]=(tot[g]||0)+1});
+ g='';const idx={};
+ [...nav.children].forEach(el=>{if(el.classList.contains('ng')){g=el.textContent;return}if(el.tagName!=='A'||!g)return;const s=document.querySelector(el.getAttribute('href'));if(!s)return;const w=s.querySelector(':scope>.wrap');if(!w)return;idx[g]=(idx[g]||0)+1;
+   w.insertAdjacentHTML('afterbegin',`<p class="sg"><b>${g}</b><span>${el.textContent}</span></p>`)});}
 </script>
 </body>
 </html>
