@@ -166,7 +166,47 @@ html{scroll-padding-top:60px}
 @media(max-width:820px){.vgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}.twmap{max-width:420px;margin:0 auto}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,6em) minmax(0,1fr) auto;font-size:14px}.tile small{display:none}}
+
+/* ── 視覺優化 ── */
+h1,h2,h3{word-break:keep-all;overflow-wrap:anywhere}
+p,.note,.lede{text-wrap:pretty}
+.note{line-height:1.65}
+.band+.band{border-top:1px solid var(--line)}
+h2{letter-spacing:.01em}
+h2+.lede{margin-top:2px}
+.card{border:1px solid var(--line)}
+.kpi b{letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi span{display:block;margin-top:2px;line-height:1.45}
+table{font-variant-numeric:tabular-nums}
+thead th{border-bottom:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+tbody tr:hover{background:color-mix(in srgb,var(--hi) 4%,transparent)}
+tfoot td{border-top:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-bottom:0}
+.tabs button{transition:background .15s,color .15s,border-color .15s}
+.tabs button:hover:not([aria-selected=true]):not(:disabled){border-color:var(--mute)}
+.vsel select,.cgrow input{transition:border-color .15s}.vsel select:hover,.cgrow input:hover{border-color:var(--mute)}
+.zbtns button:hover{background:var(--panel)}
+.drow .num{white-space:normal}
+.drow .num small{display:block;line-height:1.3}
+@media(max-width:600px){
+  .band{padding-inline:16px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  .kpi b{font-size:26px}
+  nav.scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  /* 堆疊表格：每列改為兩欄卡片，縮短長度 */
+  .stack tr{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:6px;padding-block:12px}
+  .stack td{padding:0;padding-inline-start:0}
+  .stack td::before{float:none;display:block;width:auto;margin:0 0 1px;font-size:11px;line-height:1.3}
+  .stack td:first-child{grid-column:1/-1;font-weight:700;font-size:15px}
+  .stack td:first-child::before{display:none}
+  .stack td:has(.stackbar){grid-column:1/-1}
+  /* 可橫向捲動的表格：不要把文字擠成直排 */
+  .scroll table:not(.stack) th,.scroll table:not(.stack) td{white-space:nowrap}
+  .tabs button{padding:0 14px;font-size:14px}
+  .marg .row{grid-template-columns:minmax(0,3em) minmax(0,1fr) auto}
+  .marg .row .num small{display:block;line-height:1.3}
+}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.tabs button,.vsel select,.cgrow input{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -271,6 +311,7 @@ html{scroll-padding-top:60px}
     <div class="tabs" role="tablist" aria-label="選舉類別" id="tlayer">
       <button role="tab" data-l="m" aria-selected="true">縣市長</button><button role="tab" data-l="c" aria-selected="false">縣市議員</button><button role="tab" data-l="h" aria-selected="false">鄉鎮市長</button><button role="tab" data-l="t" aria-selected="false">投票率</button>
     </div>
+    <div class="tabs" role="tablist" aria-label="地圖層級" id="tgran" hidden><button role="tab" data-g="t" aria-selected="true">鄉鎮市區</button><button role="tab" data-g="v" aria-selected="false">村里</button></div>
     <label style="display:inline-flex;gap:6px;align-items:center;font-size:15px;min-height:44px"><input type="checkbox" id="tlabel" checked> 放大時顯示地名</label>
   </div>
   <div class="vgrid">
@@ -832,7 +873,7 @@ const f2=n=>Number(n).toLocaleString('zh-TW'),p1=v=>v.toFixed(1)+'%';
 const PN={K:'國民黨',D:'民進黨',P:'民眾黨',I:'無黨籍',O:'其他政黨',N:'區長官派（未選舉）'};
 const PCOL={K:'var(--K)',D:'var(--D)',P:'var(--P)',I:'var(--I)',O:'var(--O)',N:'var(--VX)'};
 const svg=document.getElementById('tmap'),sel=document.getElementById('tcounty'),info=document.getElementById('tinfo'),stats=document.getElementById('tstats');
-let T,F,layer='m',cur='',ZM;
+let T,F,layer='m',cur='',ZM,gran='t',VT=null,CV=null,VLOAD=null,VMED=1e9;
 const IDX={m:10,c:16};const PS=['K','D','P','I','O'];
 function lead(r,l){if(l==='h'){if(r[22]==null)return {p:'N',s:null};return {p:r[23],s:r[29]?r[26]/r[29]*100:null}}
   const b=IDX[l],v=r[b+5]||1;let best='K',bv=-1;PS.forEach((p,i)=>{if(r[b+i]>bv){bv=r[b+i];best=p}});return {p:best,s:bv/v*100}}
@@ -844,7 +885,49 @@ function labels(sub,path){return '<g class="lbls">'+sub.map(f=>[f,path.area(f)])
 let LR=0;svg._onzoom=k=>{const g=svg.querySelector('.lbls');if(!g)return;const on=document.getElementById('tlabel').checked&&k>=(cur?2:3);g.classList.toggle('hide',!on);const fs=Math.min(15,8.5+1.6*Math.log2(k))/k;g.setAttribute('font-size',fs.toFixed(3));if(!on)return;
   cancelAnimationFrame(LR);LR=requestAnimationFrame(()=>{const box=[];for(const t of g.querySelectorAll('text')){const x=+t.getAttribute('x'),y=+t.getAttribute('y'),w=t.textContent.length*fs*1.05/2+fs*.15,hh=fs*.65;
     const hit=box.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-y)<b[3]+hh);t.style.display=hit?'none':'';if(!hit)box.push([x,y,w,hh])}})};
+const TZ=svg._onzoom;let VR=0;
+const VZ=k=>{const gt=svg.querySelector('.lt'),gv=svg.querySelector('.lv');if(!gt||!gv)return;const on=document.getElementById('tlabel').checked;
+  const vil=on&&VMED*k*k>=1400,ton=on&&!vil&&k>=2;gt.classList.toggle('hide',!ton);gv.classList.toggle('hide',!vil);const g=vil?gv:ton?gt:null;if(!g)return;
+  const fs=(vil?Math.min(13,8.5+1.2*Math.log2(k)):Math.min(15,10+1.6*Math.log2(k)))/k;g.setAttribute('font-size',fs.toFixed(3));cancelAnimationFrame(VR);VR=requestAnimationFrame(()=>MapLbl.declutter(g,fs))};
 document.getElementById('tlabel').addEventListener('change',()=>svg._onzoom(svg._k||1));
+const gEl=document.getElementById('tgran');
+const vMode=()=>!!(gran==='v'&&cur&&(layer==='m'||layer==='c'));
+function syncGran(){gEl.hidden=!(cur&&(layer==='m'||layer==='c'));gEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===(vMode()?'v':'t')))}
+// 村里資料：同一圖塊若對應多筆（村里調整、共用投開票所），合併計算
+function vdata(){const rows=CV[cur]||[],G=new Map();rows.forEach(r=>r[0].forEach(g=>{if(g<0)return;let o=G.get(g);if(!o){o={g,t:r[1],labs:[],m:[0,0,0,0,0,0],c:[0,0,0,0,0,0],seen:new Set()};G.set(g,o)}const key=r[1]+'|'+r[2];if(o.seen.has(key))return;o.seen.add(key);o.labs.push(r[2]);for(let i=0;i<6;i++){o.m[i]+=r[3+i];o.c[i]+=r[9+i]}}));return G}
+function vlead(a){const v=a[5]||1;let best='K',bv=-1;PS.forEach((p,i)=>{if(a[i]>bv){bv=a[i];best=p}});return {p:best,s:bv/v*100}}
+let VF=null,VG=null;
+function renderV(){
+  if(!ZM&&window.mapZoom)ZM=window.mapZoom(svg);if(ZM)ZM.reset();
+  svg.classList.add('zoom');svg._onzoom=VZ;
+  VG=vdata();const all=topojson.feature(VT,VT.objects.villages).features;
+  const sub=all.filter(f=>VG.has(f.properties.i));sub.forEach(f=>{f.o=VG.get(f.properties.i)});VF=sub;
+  const tsub=F.filter(f=>f.r[0]===cur);
+  const path=d3.geoPath(d3.geoMercator().fitExtent([[6,6],[594,694]],{type:'FeatureCollection',features:tsub}));
+  const rows=T.meta.rows,cOf=g=>rows[g.properties.i][0];
+  const tm=topojson.mesh(T,T.objects.towns,(a,b)=>cOf(a)===cur&&cOf(b)===cur);
+  const key=layer==='m'?'m':'c';
+  const VL=sub.map(f=>{const [x,y]=MapLbl.anchor(f,path);return {n:f.o.labs.join('、'),x,y,a:path.area(f)}});VMED=MapLbl.med(VL);
+  svg.innerHTML='<g class="zl">'+sub.map((f,k)=>{const L=vlead(f.o[key]);return `<path class="v" data-v="${k}" d="${path(f)}" style="fill:${f.o[key][5]?PCOL[L.p]:'var(--VX)'};fill-opacity:${op(L.s)}"/>`}).join('')
+    +`<path class="tmesh" d="${path(tm)}"/>`+MapLbl.group('lt',tsub.map(f=>{const [x,y]=MapLbl.anchor(f,path);return {n:f.r[1],x,y,a:path.area(f)}}))+MapLbl.group('lv',VL)+'</g>';
+  svg._onzoom(1);
+  const cnt={};sub.forEach(f=>{if(!f.o[key][5])return;const p=vlead(f.o[key]).p;cnt[p]=(cnt[p]||0)+1});
+  const order=['K','D','P','I','O'].filter(p=>cnt[p]),tot=order.reduce((a,p)=>a+cnt[p],0);
+  stats.innerHTML=`<div class="kicker">${esc(cur)}・${tot} 個村里圖塊・${layer==='m'?'縣市長':'議員'}得票最高政黨</div><div class="vbar">${order.map(p=>`<div style="width:${cnt[p]/tot*100}%;background:${PCOL[p]}"></div>`).join('')}</div><div class="vleg">${order.map(p=>`<i style="background:${PCOL[p]}"></i><span>${PN[p]} ${cnt[p]}</span>`).join('')}</div>`
+    +`<div class="note">顏色深淺：領先政黨得票率 &lt;45%、45–55%、55–65%、65% 以上。村里得票由投開票所加總；數個村里共用投開票所、或村里界線調整者合併為同一圖塊。</div>`;
+}
+function showV(k){
+  svg.querySelectorAll('.v.sel').forEach(e=>e.classList.remove('sel'));
+  const el=svg.querySelector(`.v[data-v="${k}"]`);if(el){el.classList.add('sel');el.parentNode.insertBefore(el,el.parentNode.querySelector('.tmesh'))}
+  const o=VF[k].o,b6=a=>{const v=a[5]||1;return PS.filter((p,i)=>a[i]>0).map(p=>({p,v:a[PS.indexOf(p)],s:a[PS.indexOf(p)]/v*100})).sort((x,y)=>y.v-x.v).map(x=>`<div class="row"><span>${PN[x.p]}</span><div class="track"><div style="width:${x.s}%;background:${PCOL[x.p]}"></div></div><span class="num">${p1(x.s)}<br><small style="color:var(--mute)">${f2(x.v)}</small></span></div>`).join('')};
+  info.innerHTML=`<h3 style="font-size:22px">${esc(cur)} ${esc(o.t)} ${esc(o.labs.join('、'))}</h3>${o.labs.length>1?'<p class="note" style="margin:4px 0 0">以上村里合併計算（共用投開票所或界線調整）。</p>':''}
+  <div class="kicker" style="margin-top:10px">縣市長</div>${o.m[5]?b6(o.m):'<p class="note">無資料</p>'}
+  <div class="kicker" style="margin-top:12px">縣市議員（政黨合計）</div>${o.c[5]?b6(o.c):'<p class="note">無資料</p>'}`;
+}
+function draw(){syncGran();if(vMode()){if(VT&&CV)return renderV();stats.innerHTML='<p class="note">載入村里資料中…</p>';
+  (VLOAD||(VLOAD=Promise.all([(window.VPROM||(window.VPROM=fetch('villages.json').then(r=>{if(!r.ok)throw 0;return r.json()}))),fetch('cvill.json').then(r=>{if(!r.ok)throw 0;return r.json()})]))).then(([vt,cv])=>{VT=vt;CV=cv;if(vMode())renderV()}).catch(()=>{VLOAD=null;stats.innerHTML='<p class="note">村里資料載入失敗，請重新整理頁面。</p>'});return}
+  svg._onzoom=TZ;render()}
+gEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gran=b.dataset.g;draw();info.innerHTML='<p class="note" style="margin:0">'+(vMode()?'點選村里，查看縣市長與議員的政黨得票。':'點選鄉鎮市區，同時查看三種選舉的結果。')+'</p>';if(window.track)track('map_filter',{section:'town',control:'tgran',value:gran})});
 function render(){
   if(!ZM&&window.mapZoom)ZM=window.mapZoom(svg);if(ZM)ZM.reset();
   const zoom=!!cur;svg.classList.toggle('zoom',zoom);
@@ -876,9 +959,9 @@ function showT(f){
   <div class="kicker" style="margin-top:12px">縣市議員（政黨合計）</div>${bars(r,16)}
   <div class="kicker" style="margin-top:12px">鄉鎮市長</div>${h}`;
 }
-svg.addEventListener('click',e=>{const el=e.target.closest('.v');if(!el)return;const f=F[+el.dataset.k];if(!cur){cur=f.r[0];sel.value=cur;render()}showT(f)});
-sel.addEventListener('change',()=>{cur=sel.value;render();info.innerHTML='<p class="note" style="margin:0">點選鄉鎮市區，同時查看三種選舉的結果。</p>'});
-document.getElementById('tlayer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ps=svg.querySelector('.v.sel'),pk=ps?+ps.dataset.k:null;layer=b.dataset.l;document.querySelectorAll('#tlayer button').forEach(x=>x.setAttribute('aria-selected',x===b));render();if(pk!=null)showT(F[pk])});
+svg.addEventListener('click',e=>{const el=e.target.closest('.v');if(!el)return;if(el.dataset.v!=null){showV(+el.dataset.v);return}const f=F[+el.dataset.k];if(!cur){cur=f.r[0];sel.value=cur;draw()}showT(f)});
+sel.addEventListener('change',()=>{cur=sel.value;draw();info.innerHTML='<p class="note" style="margin:0">'+(vMode()?'點選村里，查看縣市長與議員的政黨得票。':'點選鄉鎮市區，同時查看三種選舉的結果。')+'</p>'});
+document.getElementById('tlayer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ps=svg.querySelector('.v.sel'),pk=ps&&ps.dataset.k!=null?+ps.dataset.k:null,pv=ps&&ps.dataset.v!=null?+ps.dataset.v:null,wasV=vMode();layer=b.dataset.l;document.querySelectorAll('#tlayer button').forEach(x=>x.setAttribute('aria-selected',x===b));draw();if(vMode()&&wasV&&pv!=null)showV(pv);else if(!vMode()&&pk!=null)showT(F[pk]);else if(wasV!==vMode())info.innerHTML='<p class="note" style="margin:0">點選鄉鎮市區，同時查看三種選舉的結果。</p>'});
 const fail=m=>{const l=document.getElementById('tload');if(l)l.textContent=m;else console.error(m)};
 if(!window.d3||!window.topojson)fail('地圖程式庫載入失敗，請重新整理頁面。');
 else fetch('towns.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
@@ -888,7 +971,7 @@ else fetch('towns.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
   const hn=Object.values(ch).reduce((a,b)=>a+b,0);
   document.getElementById('ttitle').textContent=`鄉鎮市區版圖：縣市長票民進黨領先 ${cm.D||0} 區、國民黨 ${cm.K||0} 區；議員票無黨籍在 ${cc.I||0} 區居首`;
   document.getElementById('tlede').textContent+=`鄉鎮市長（含原住民區長）共 ${hn} 席：國民黨 ${ch.K||0}、民進黨 ${ch.D||0}、無黨籍 ${ch.I||0}${ch.O?`、其他政黨 ${ch.O}`:''}。`;
-  document.getElementById('tload').remove();render();
+  document.getElementById('tload').remove();draw();
 }).catch(e=>{console.error(e);fail('鄉鎮界線資料載入失敗，請重新整理頁面。')});
 }
 
