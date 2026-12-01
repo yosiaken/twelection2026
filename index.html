@@ -368,6 +368,7 @@ details.tbl summary{cursor:pointer;font-size:14px;font-weight:700;min-height:44p
 .ir b{grid-area:b;text-align:right;font-family:var(--num);font-weight:700;font-size:26px;line-height:1}
 .ir b small{font-size:.55em;color:var(--mute)}
 .ir .is{grid-area:s;font-size:12.5px;color:var(--mute)}
+#dlist th,#dlist td,#dcmp th,#dcmp td,#dcounty th,#dcounty td{white-space:nowrap}
 /* 章節框架：不再交錯底色，每章以粗墨線開頭，左上標示所屬選舉類別 */
 .band+.band{border-top:0}
 main .band,body>section.band{padding-block:clamp(28px,3.6vw,52px)}
@@ -1597,7 +1598,7 @@ Promise.all([fetch('cand/index.json').then(r=>r.json()),fetch('decl.json').then(
 {const nav=document.querySelector('nav.scroll');let g='',k=0;const tot={};
  [...nav.children].forEach(el=>{if(el.classList.contains('ng')){g=el.textContent;return}if(el.tagName!=='A'||!g)return;tot[g]=(tot[g]||0)+1});
  g='';const idx={};
- [...nav.children].forEach(el=>{if(el.classList.contains('ng')){g=el.textContent;return}if(el.tagName!=='A'||!g)return;const s=document.querySelector(el.getAttribute('href'));if(!s)return;const w=s.querySelector(':scope>.wrap');if(!w)return;idx[g]=(idx[g]||0)+1;
+ [...nav.children].forEach(el=>{if(el.classList.contains('ng')){g=el.textContent;return}if(el.tagName!=='A'||!g)return;const s=document.querySelector(el.getAttribute('href'));if(!s||s.tagName!=='SECTION')return;const w=s.querySelector(':scope>.wrap');if(!w)return;idx[g]=(idx[g]||0)+1;
    w.insertAdjacentHTML('afterbegin',`<p class="sg"><b>${g}</b><span>${el.textContent}</span></p>`)});}
 </script>
 </body>
