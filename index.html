@@ -342,6 +342,32 @@ details.tbl summary{cursor:pointer;font-size:14px;font-weight:700;min-height:44p
 .cstat b{display:block;font-family:var(--num);font-weight:700;font-size:clamp(28px,2.6vw,38px);line-height:1.05;font-variant-numeric:tabular-nums}
 .cstat b small{font-size:.55em;margin-left:1px;color:var(--mute)}
 .cstat span{font-size:13px;color:var(--mute)}
+
+/* 公投：同意對不同意、門檻條 */
+.rvote{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px clamp(24px,4vw,48px);margin-top:22px}
+.rv{border-top:4px solid var(--ink);padding-top:10px}
+.ebar{position:relative;display:flex;height:40px;border-radius:3px;margin-top:5px}
+.ebar>span{height:100%}
+.ebar>span:first-child{border-radius:3px 0 0 3px}.ebar>span:nth-child(3){border-radius:0 3px 3px 0}
+.ebar .thr{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink)}
+.ebar .thr em{position:absolute;top:100%;left:-1px;transform:translateX(-50%);margin-top:3px;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
+.eleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:30px;color:var(--mute)}
+@media(max-width:600px){.rv .vc{display:none}}
+.eleg b{color:var(--ink);font-family:var(--num);font-size:17px}
+.eleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.eleg .ok{color:var(--ink);font-weight:700;flex-basis:100%}
+
+/* 無效票：比例長條 */
+.ivis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px clamp(24px,4vw,48px);margin-top:22px}
+.iv{border-top:4px solid var(--ink);padding-top:10px}
+.ir{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;grid-template-areas:"n t b" ". s s";column-gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ir .in{grid-area:n;font-weight:700;font-size:15px}
+.ir .it{grid-area:t;height:14px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:2px;overflow:hidden}
+.ir .it div{height:100%;background:color-mix(in srgb,var(--C2) 70%,var(--bg))}
+.ir.ihi .it div{background:var(--C1)}
+.ir b{grid-area:b;text-align:right;font-family:var(--num);font-weight:700;font-size:26px;line-height:1}
+.ir b small{font-size:.55em;color:var(--mute)}
+.ir .is{grid-area:s;font-size:12.5px;color:var(--mute)}
 /* 章節框架：不再交錯底色，每章以粗墨線開頭，左上標示所屬選舉類別 */
 .band+.band{border-top:0}
 main .band,body>section.band{padding-block:clamp(28px,3.6vw,52px)}
@@ -551,7 +577,7 @@ body>section.band>.wrap,body>footer.band>.wrap{border-top:4px solid var(--ink);p
   <div class="kicker">全國性公民投票第 22 案（廢除非核家園）</div>
   <h2 id="rtitle">公投第 22 案通過</h2>
   <p class="lede" id="rlede"></p>
-  <div class="kpis" id="rkpis"></div>
+  <div class="rvote" id="rkpis"></div>
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:28px 0 6px"><h3 style="font-size:20px;margin:0" id="rrkT">同意率與同意票占投票權人：最高與最低 5 名</h3>
     <div class="tabs" role="tablist" aria-label="排名單位" id="rrkU"><button role="tab" data-u="t" aria-selected="true">鄉鎮市區</button><button role="tab" data-u="v" aria-selected="false">村里</button></div></div>
   <p class="note" id="rrkCap" style="margin-top:0"></p>
@@ -583,7 +609,7 @@ body>section.band>.wrap,body>footer.band>.wrap{border-top:4px solid var(--ink);p
 <section class="band" id="invalid"><div class="wrap">
   <h2 id="ititle">無效票：村里長選舉最高，同額競選的村里尤其明顯</h2>
   <p class="lede" id="ilede">同一天四種選票的無效票比例差異很大。村里長選舉中，只有一位候選人的同額競選村里，無效票比例是有競爭村里的四倍多，可能有不少選民以投廢票表達不認同。</p>
-  <div class="kpis" id="ikpis"></div>
+  <div class="ivis" id="ikpis"></div>
   <h3 style="font-size:20px;margin:28px 0 4px">各投票類型無效票比例最高與最低</h3>
   <div class="scroll"><table class="stack" id="iext"><thead><tr><th>投票類型</th><th>縣市最高</th><th>縣市最低</th><th>鄉鎮市區最高</th><th>鄉鎮市區最低</th></tr></thead><tbody></tbody></table></div>
   <p class="note">縣市含全部 22 縣市；鄉鎮市區只計投票數 500 以上者（共 __N__ 個中的 __M__ 個），避免小鄉鎮比例失真。</p>
@@ -1074,7 +1100,12 @@ else fetch('towns.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
   const twY=R.filter(r=>r[2]>r[3]).length;
   document.getElementById('rtitle').textContent=`公投第 22 案通過：同意 ${p1(yr)}，${won} 個縣市同意多於不同意`;
   document.getElementById('rlede').textContent=`同意票 ${f2(S.y)}、不同意票 ${f2(S.n)}，同意票占投票權人 ${p1(S.y/S.e*100)}，超過 25% 門檻。全台 ${R.length} 個鄉鎮市區中，有 ${twY} 個同意多於不同意。`+(thrC.length?`同意票未達投票權人 25% 的縣市：${thrC.join('、')}。`:'')+(()=>{const no=R.filter(r=>r[3]>=r[2]);if(!no.length)return'';const ctx={'貢寮區':'核四廠所在地','蘭嶼鄉':'設有低放射性廢棄物貯存場'};return `不同意多於同意的只有${no.map(r=>r[0]+r[1]+(ctx[r[1]]?`（${ctx[r[1]]}）`:'')).join('、')}。`})();
-  document.getElementById('rkpis').innerHTML=[[f2(S.y),'同意票'],[f2(S.n),'不同意票'],[p1(yr),'同意率（占有效票）'],[p1(S.y/S.e*100),'同意票占投票權人（門檻 25%）'],[p1(S.b/S.e*100),'投票率']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  {const nr=100-yr,ye=S.y/S.e*100,ne=S.n/S.e*100,oe=100-ye-ne,Y='light-dark(#c2410c,#f59e42)',N='light-dark(#4b5563,#9aa1ab)';
+   document.getElementById('rkpis').innerHTML=`<div class="rv"><div class="dh"><b>有效票：同意對不同意</b><span class="dg">同意多 <b>${f2(S.y-S.n)}</b> 票</span></div>
+   <div class="dbar dbig" role="img" aria-label="同意 ${p1(yr)}，不同意 ${p1(nr)}"><span class="dw" style="width:${yr}%;background:${Y}"><em style="color:light-dark(#fff,#111);text-shadow:none">同意 ${p1(yr)}<span class="vc">・${f2(S.y)} 票</span></em></span><span class="dl" style="background:${N}"><em style="color:light-dark(#fff,#111)">不同意 ${p1(nr)}<span class="vc">・${f2(S.n)} 票</span></em></span><i class="dmid"></i></div></div>
+   <div class="rv"><div class="dh"><b>全體投票權人：同意票是否達 25% 門檻</b><span class="dg">投票率 <b>${p1(S.b/S.e*100)}</b></span></div>
+   <div class="ebar" role="img" aria-label="同意票占投票權人 ${p1(ye)}，門檻 25%"><span style="width:${ye}%;background:${Y}"></span><span style="width:${ne}%;background:${N}"></span><span style="width:${oe}%;background:var(--line)"></span><i class="thr" style="left:25%"><em>門檻 25%</em></i></div>
+   <div class="eleg"><span><i style="background:${Y}"></i>同意 <b>${p1(ye)}</b></span><span><i style="background:${N}"></i>不同意 ${p1(ne)}</span><span><i style="background:var(--line)"></i>未投票或無效 ${p1(oe)}</span><span class="ok">超過門檻 ${(ye-25).toFixed(1)} 個百分點，公投通過</span></div></div>`;}
   {const ord=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','基隆市','新竹市','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
    const RC=ord.filter(n=>C[n]).map((n,k)=>{const c=C[n];return {k,n,y:c.y,no:c.n,yr:c.y/c.v*100,tr:c.b/c.e*100,th:c.y/c.e*100}});
    const COLS=[['n','縣市',0],['y','同意',1],['no','不同意',1],['yr','同意率',1],['tr','投票率',1],['th','同意／投票權人',1]];
@@ -1484,8 +1515,10 @@ else fetch('towns.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>{
   T=t;R=t.meta.rows;F=topojson.feature(t,t.objects.towns).features;F.forEach((f,k)=>{f.k=k;f.r=R[f.properties.i]});
   sel.insertAdjacentHTML('beforeend',ORD.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''));
   const N=table();
-  $('ikpis').innerHTML=['m','c','v','r'].map(e=>`<div class="kpi"><b>${p2(N[e].i/N[e].b*100)}</b><span>${EL[e].n}無效票（${f2(N[e].i)} 張）</span></div>`).join('')
-    +`<div class="kpi"><b>13.5% vs 3.0%</b><span>村里長：同額競選 3,188 村里 vs 有競爭 4,588 村里</span></div>`;
+  {const MX=14,row=(n,v,sub,hi)=>`<div class="ir${hi?' ihi':''}"><span class="in">${n}</span><div class="it"><div style="width:${v/MX*100}%"></div></div><b>${v.toFixed(2)}<small>%</small></b><span class="is">${sub}</span></div>`;
+   $('ikpis').innerHTML=`<div class="iv"><div class="dh"><b>四種投票的無效票比例</b><span class="dg">無效票 ÷ 投票數</span></div>${['m','c','v','r'].map(e=>row(EL[e].n,N[e].i/N[e].b*100,`${f2(N[e].i)} 張`,e==='v')).join('')}</div>
+   <div class="iv"><div class="dh"><b>村里長：同額競選 vs 有競爭</b><span class="dg">同額約為有競爭的 4.5 倍</span></div>${row('同額競選',656797/4863473*100,'3,188 村里，無效 656,797／投票 4,863,473',true)}${row('有競爭',235649/7785677*100,'4,588 村里，無效 235,649／投票 7,785,677',false)}
+   <p class="note" style="margin-top:8px">只有一位候選人時，不想支持的選民只能投廢票或不投，無效票比例因此明顯偏高。</p></div>`;}
   {const CC={};R.forEach(r=>{for(const e in EL){const E=EL[e],o=(CC[r[0]]??={})[e]??={i:0,b:0};o.i+=r[E.i];o.b+=r[E.b]}});
    const cty=e=>Object.entries(CC).map(([n,o])=>({n,v:o[e].b?o[e].i/o[e].b*100:null})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
    const twn=e=>R.filter(r=>r[EL[e].b]>=500).map(r=>({n:r[0]+r[1],v:rate(r,e)})).sort((a,b)=>b.v-a.v);
