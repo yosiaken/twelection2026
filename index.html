@@ -333,6 +333,15 @@ details.tbl summary{cursor:pointer;font-size:14px;font-weight:700;min-height:44p
 .vleg{gap:7px 12px;font-size:15px}
 .vleg .num{font-family:var(--num);font-weight:700;font-size:20px;line-height:1.1}
 .vleg i{width:12px;height:12px;border-radius:50%}
+
+/* 候選人查詢：個人資料卡 */
+#cinfo{border-top:4px solid var(--ink);background:none;border-radius:0;padding:10px 0 0;border-left:0;border-right:0;border-bottom:0}
+.cstat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);margin:10px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cstat>div{padding:8px 0 8px 12px;border-left:1px solid var(--line)}
+.cstat>div:first-child{padding-left:0;border-left:0}
+.cstat b{display:block;font-family:var(--num);font-weight:700;font-size:clamp(28px,2.6vw,38px);line-height:1.05;font-variant-numeric:tabular-nums}
+.cstat b small{font-size:.55em;margin-left:1px;color:var(--mute)}
+.cstat span{font-size:13px;color:var(--mute)}
 /* 章節框架：不再交錯底色，每章以粗墨線開頭，左上標示所屬選舉類別 */
 .band+.band{border-top:0}
 main .band,body>section.band{padding-block:clamp(28px,3.6vw,52px)}
@@ -1257,15 +1266,22 @@ function stats(d){
 }
 const DIVP=['#3d5a80','#7b98b8','#c4d2e0','#efe9e0','#f2c18d','#e08b3a','#a5530c'];
 const DIVC=['#4b2a86','#8a6bbf','#cbbde3','#efe9e0','#f2c18d','#e08b3a','#a5530c'];
+// 比較模式：兩人不同政黨時用各自政黨色；同黨、都無黨籍或顏色太接近（民進黨／民眾黨）時改用中性雙色
+const PBASE={K:'light-dark(#1f4fa8,#7fa3ee)',D:'light-dark(#1d8a3c,#5fcf80)',P:'light-dark(#1fa9b0,#5fd6dc)',I:'light-dark(#8b8f96,#b4b8be)',O:'light-dark(#a07ab8,#c9aee0)'};
+function cmpPal(S){const a=S.x&&S.x[1],b=S.c[1];const close=a===b||(a==='D'&&b==='P')||(a==='P'&&b==='D');
+  if(!S.x||close||!PBASE[a]||!PBASE[b])return {cols:DIVC,party:false};
+  const N='light-dark(#ece9e4,#3a3d42)',m=(c,k)=>`color-mix(in srgb,${c} ${k}%,${N})`;
+  return {cols:[PBASE[a],m(PBASE[a],62),m(PBASE[a],30),N,m(PBASE[b],30),m(PBASE[b],62),PBASE[b]],party:true}}
 function bins(vals,div){const a=vals.filter(v=>v!=null&&isFinite(v)).map(Math.abs).sort((x,y)=>x-y);const m=Math.max(a[Math.floor(a.length*.95)]||1,1);return div?[-m*.6,-m*.3,-m*.08,m*.08,m*.3,m*.6]:null}
+const SHC={K:'light-dark(#1f4fa8,#8fb0f5)',D:'light-dark(#1d8a3c,#6fdc8f)',P:'light-dark(#1fa9b0,#6fe0e6)',I:'light-dark(#6f737a,#c4c8ce)',O:'light-dark(#a07ab8,#d4b8e8)'};
 function colorFor(S,i){
-  if(mode==='share'){const mx=Math.max(...S.sh,1);return {fill:PCOL[S.c[1]],op:.12+.88*Math.min(S.sh[i]/mx,1)}}
-  const v=mode==='rel'?S.sh[i]-S.avg:S.sh[i]-S.shx[i];const br=S._br;let k=0;while(k<br.length&&v>=br[k])k++;return {fill:(mode==='rel'?DIVP:DIVC)[k],op:1}}
+  if(mode==='share'){const mx=Math.max(...S.sh,1);return {fill:SHC[S.c[1]]||PCOL[S.c[1]],op:.12+.88*Math.min(S.sh[i]/mx,1)}}
+  const v=mode==='rel'?S.sh[i]-S.avg:S.sh[i]-S.shx[i];const br=S._br;let k=0;while(k<br.length&&v>=br[k])k++;return {fill:(mode==='rel'?DIVP:(S._pal||(S._pal=cmpPal(S))).cols)[k],op:1}}
 function legend(S){
   const L=$('cleg');
-  if(mode==='share'){const mx=Math.max(...S.sh,1);L.innerHTML=`<div class="kicker">得票率（最深＝${p1(mx)}）</div><div style="height:14px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,color-mix(in srgb,${PCOL[S.c[1]]} 12%,var(--bg)),${PCOL[S.c[1]]})"></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>0%</span><span>${p1(mx)}</span></div>`;return}
-  const br=S._br,cols=mode==='rel'?DIVP:DIVC;const lab=mode==='rel'?['低於全區平均','','','持平','','','高於全區平均']:[`${S.x[0]} 較強`,'','','相當','','',`${S.c[0]} 較強`];
-  L.innerHTML=`<div class="kicker">${mode==='rel'?`相對強弱（與 ${esc(S.c[0])} 全區得票率 ${p1(S.avg)} 相比，百分點）`:`得票率差距（${esc(S.c[0])} − ${esc(S.x[0])}，百分點）`}</div><div style="display:flex;margin-top:6px">${cols.map(c=>`<span style="flex:1;height:14px;background:${c}"></span>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>${esc(lab[0])}（≤${br[0].toFixed(1)}）</span><span>${esc(lab[6])}（≥${br[5].toFixed(1)}）</span></div>`;
+  if(mode==='share'){const mx=Math.max(...S.sh,1);L.innerHTML=`<div class="kicker">得票率（最深＝${p1(mx)}）</div><div style="height:14px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,color-mix(in srgb,${SHC[S.c[1]]||PCOL[S.c[1]]} 12%,var(--bg)),${SHC[S.c[1]]||PCOL[S.c[1]]})"></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>0%</span><span>${p1(mx)}</span></div>`;return}
+  const br=S._br,pal=mode==='rel'?null:(S._pal||(S._pal=cmpPal(S))),cols=mode==='rel'?DIVP:pal.cols;const lab=mode==='rel'?['低於全區平均','','','持平','','','高於全區平均']:[`${S.x[0]} 較強`,'','','相當','','',`${S.c[0]} 較強`];
+  L.innerHTML=`<div class="kicker">${mode==='rel'?`相對強弱（與 ${esc(S.c[0])} 全區得票率 ${p1(S.avg)} 相比，百分點）`:`得票率差距（${esc(S.c[0])} − ${esc(S.x[0])}，百分點）`}</div><div style="display:flex;margin-top:6px">${cols.map(c=>`<span style="flex:1;height:14px;background:${c}"></span>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>${esc(lab[0])}（≤${br[0].toFixed(1)}）</span><span>${esc(lab[6])}（≥${br[5].toFixed(1)}）</span></div>${pal&&!pal.party?`<p class="note" style="margin:4px 0 0">兩人${S.x[1]===S.c[1]?'同屬'+esc(pname(S.c)):'政黨色相近'}，改用中性色區分。</p>`:''}`;
 }
 function canchor(f,path){const g=f.geometry;if(g.type!=='MultiPolygon')return path.centroid(f);let best=null,ba=-1;for(const c of g.coordinates){const p={type:'Polygon',coordinates:c},a=path.area(p);if(a>ba){ba=a;best=p}}return path.centroid(best)}
 let VMED=1e9;
@@ -1290,7 +1306,7 @@ function draw(d){
   if(mode!=='share')S._br=bins(mode==='rel'?S.sh.map(v=>v-S.avg):S.sh.map((v,i)=>v-S.shx[i]),true);
   const c=S.c,r=S.r;
   $('cinfo').innerHTML=`<div class="kicker">${esc(d.county)}・${esc(r.t==='m'?'縣市長':'議員 '+r.d)}${r.t==='c'?`（應選 ${r.s} 席）`:''}</div><h3 style="font-size:26px;margin:4px 0">${esc(c[0])}<span class="tag" style="background:${PCOL[c[1]]}">${esc(pname(c))}</span>${c[4]?'<span class="tag" style="background:var(--ink);color:var(--bg)">當選</span>':''}</h3>
-   <div class="meta"><span>得票 <b style="color:var(--ink)">${f2(c[3])}</b></span><span>全區得票率 ${p1(S.avg)}</span><span>名次 ${st.ci+1}／${r.c.length}</span></div>
+   <div class="cstat"><div><b>${f2(c[3])}</b><span>得票</span></div><div><b>${S.avg.toFixed(1)}<small>%</small></b><span>全區得票率</span></div><div><b>${st.ci+1}<small>／${r.c.length}</small></b><span>名次${r.t==='c'?`（應選 ${r.s}）`:''}</span></div></div>
    ${S.x?`<div class="meta"><span>比較：${esc(S.x[0])}（${esc(pname(S.x))}）${f2(S.x[3])} 票、${p1(S.x[3]/S.tv*100)}</span></div>`:''}
    ${S.mc?`<p class="note" style="margin:4px 0 0">同黨縣市長候選人 ${esc(S.mc[0])} 在同區村里的得票率列於下表最後一欄。</p>`:''}`;
   legend(S);
